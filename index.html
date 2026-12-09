@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MonokamCopy · Web</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#14161a;--mute:#5d6470;--line:#dfe2e8;--acc:#1f4fd8;--acc-ink:#fff;--ok:#0b7a3e;--warn:#a15c00;--err:#b3261e;--bar:#e6e9ef}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a20;--ink:#eceef2;--mute:#9aa3b2;--line:#2a2f39;--acc:#6b8cff;--acc-ink:#0b1020;--ok:#4cc38a;--warn:#e0a24a;--err:#ff7b72;--bar:#252a34}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:980px;margin:0 auto}
+h1{margin:0;font-size:22px;letter-spacing:-.2px}
+h1 small{font-weight:500;color:var(--mute);font-size:13px;margin-left:8px}
+main{max-width:980px;margin:0 auto;padding:8px 16px 60px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{margin:0 0 4px;font-size:16px}
+.card h2 span{display:inline-block;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:var(--acc-ink);text-align:center;font-size:12px;line-height:22px;margin-right:8px}
+.hint{color:var(--mute);font-size:13px;margin:0 0 12px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:9px;cursor:pointer;min-height:44px}
+button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=text],input[type=number],select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.grow{flex:1 1 220px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--bar);font-size:12.5px;margin:2px 6px 2px 0}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
+.banner{border:1px solid var(--err);color:var(--err);border-radius:10px;padding:12px 14px;display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+td input{width:100%}
+.bar{height:10px;background:var(--bar);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+#log{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;height:190px;overflow:auto;white-space:pre-wrap}
+.dest{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.dest>div{border:1px dashed var(--line);border-radius:10px;padding:12px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin:0}
+.chk input{width:18px;height:18px}
+.disabled{opacity:.5;pointer-events:none}
+summary{cursor:pointer;min-height:32px}
+.sum{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0}
+.sum b{font-size:20px;display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>MonokamCopy <small>versión web · v1</small></h1>
+  <p class="hint">Conecta la tarjeta, elige dónde guardar y listo: la app ordena, copia y verifica sola. Todo ocurre en tu computadora; nada se sube a internet.</p>
+</header>
+<main>
+  <div class="banner" id="noapi" role="alert">Este navegador no permite conectar carpetas. Abre esta página en <b>Google Chrome</b> o <b>Microsoft Edge</b> en una computadora.</div>
+
+  <section class="card" id="c1">
+    <h2><span>1</span>Tu tarjeta</h2>
+    <p class="hint">Inserta la tarjeta SD y pulsa el botón. Solo se lee: tu tarjeta nunca se modifica.</p>
+    <div class="row"><button class="primary" id="btnSrc">Conectar tarjeta…</button><span id="srcName" class="hint"></span></div>
+    <div id="srcSum" style="margin-top:10px"></div>
+  </section>
+
+  <details class="card disabled" id="c2">
+    <summary><b>Opciones avanzadas</b> <span class="hint">(nombre del proyecto, sesiones, verificación)</span></summary>
+    <p class="hint" style="margin-top:10px">Las sesiones se arman solas: un archivo nuevo empieza otra sesión cuando pasa más tiempo que el intervalo.</p>
+    <div class="row">
+      <div class="grow"><label for="project">Proyecto / cliente</label><input type="text" id="project" placeholder="Ej. CLINICA RENDON" style="width:100%"></div>
+      <div><label for="gap">Intervalo entre sesiones (horas)</label><input type="number" id="gap" value="6" min="0.25" max="72" step="0.25" style="width:150px"></div>
+      <div><label for="conc">Copias a la vez</label><select id="conc"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="chk"><input type="checkbox" id="byType" checked> Separar por tipo (VIDEOS, FOTOS, RAW, AUDIO)</label>
+      <label class="chk"><input type="checkbox" id="verify" checked> Verificar cada archivo (CRC32)</label>
+      <label class="chk"><input type="checkbox" id="proxy"> Incluir miniaturas y proxys de la cámara</label>
+      <label class="chk"><input type="checkbox" id="auto" checked> Empezar a copiar automáticamente</label>
+    </div>
+    <div style="margin-top:12px;overflow-x:auto"><table id="tbl"><thead><tr><th>Sesión (carpeta)</th><th>Archivos</th><th>Tamaño</th><th>Desde</th><th>Hasta</th></tr></thead><tbody></tbody></table></div>
+  </details>
+
+  <section class="card disabled" id="c3">
+    <h2><span>2</span>¿Dónde guardamos?</h2>
+    <p class="hint">Elige la carpeta (o disco) de destino. La app la recuerda para la próxima vez. El destino B es opcional: guarda una copia de respaldo al mismo tiempo.</p>
+    <div class="dest">
+      <div><b>Destino A</b> <span class="hint" id="dName0">sin conectar</span><div class="row" style="margin-top:8px"><button id="btnD0">Elegir carpeta…</button><button id="btnR0" style="display:none"></button></div></div>
+      <div><b>Destino B</b> <span class="hint">(opcional)</span> <span class="hint" id="dName1">sin conectar</span><div class="row" style="margin-top:8px"><button id="btnD1">Elegir carpeta…</button><button id="btnR1" style="display:none"></button><button id="btnX1" style="display:none">Quitar</button></div></div>
+    </div>
+  </section>
+
+  <section class="card disabled" id="c4">
+    <h2><span>3</span>Copia</h2>
+    <div id="auto-msg" class="hint" style="display:none"></div>
+    <div id="pre" class="sum"></div>
+    <p class="hint" id="preWarn"></p>
+    <div class="row"><button class="primary" id="btnGo">Copiar ahora</button><button id="btnStop" disabled>Cancelar</button></div>
+    <div style="margin:14px 0 6px"><div class="row" style="justify-content:space-between"><span id="stage" class="hint">Listo</span><span id="pct" class="hint">0%</span></div><div class="bar"><i id="bar"></i></div></div>
+    <div id="log" aria-live="polite"></div>
+    <div id="done" style="margin-top:12px"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ---------- utilidades puras (se exponen en window.MC para pruebas) ---------- */
+const EXT = {
+  VIDEOS: "mp4 mov mxf mts m2ts avi mkv braw mpg mpeg m4v 3gp",
+  RAW:    "arw cr2 cr3 nef nrw raf orf rw2 dng srw pef raw",
+  FOTOS:  "jpg jpeg png heic heif tif tiff gif webp",
+  AUDIO:  "wav mp3 aac m4a aif aiff flac"
+};
+const EXTMAP = {};
+for (const [t, l] of Object.entries(EXT)) for (const e of l.split(" ")) EXTMAP[e] = t;
+const PROXY_DIRS = new Set(["THMBNL", "SUB", "GENERAL", "SYSTEM VOLUME INFORMATION", "$RECYCLE.BIN"]);
+
+function classify(name) {
+  const i = name.lastIndexOf(".");
+  return i < 0 ? "OTROS" : (EXTMAP[name.slice(i + 1).toLowerCase()] || "OTROS");
+}
+const CRC_T = new Uint32Array(256);
+for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC_T[n] = c >>> 0; }
+function crc32(prev, buf) {
+  let c = (prev ^ 0xFFFFFFFF) >>> 0;
+  for (let i = 0; i < buf.length; i++) c = CRC_T[(c ^ buf[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+const hex8 = n => n.toString(16).padStart(8, "0");
+function fmtBytes(n) {
+  if (n < 1024) return n + " B";
+  const u = ["KB", "MB", "GB", "TB"]; let i = -1;
+  do { n /= 1024; i++; } while (n >= 1024 && i < 3);
+  return n.toFixed(n >= 100 ? 0 : 1) + " " + u[i];
+}
+const p2 = n => String(n).padStart(2, "0");
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); };
+const fmtDT = t => { const d = new Date(t); return dayKey(t) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); };
+const sanitize = s => s.replace(/[\\/:*?"<>|\x00-\x1f]/g, "-").replace(/\s+/g, " ").trim().replace(/^\.+/, "");
+
+/* Agrupa archivos en sesiones: una sesión nueva empieza cuando el hueco supera gapMs. */
+function composeSessions(files, gapMs) {
+  const sorted = [...files].sort((a, b) => a.mtime - b.mtime);
+  const sessions = [], perDay = {};
+  let cur = null;
+  for (const f of sorted) {
+    if (!cur || f.mtime - cur.end > gapMs) { cur = { files: [], start: f.mtime, end: f.mtime, bytes: 0 }; sessions.push(cur); }
+    cur.files.push(f); cur.end = f.mtime; cur.bytes += f.size;
+  }
+  for (const s of sessions) { const k = dayKey(s.start); perDay[k] = (perDay[k] || 0) + 1; s.name = k + "_S" + perDay[k]; }
+  return sessions;
+}
+function csvEsc(v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+
+/* ---------- estado ---------- */
+const $ = s => document.querySelector(s);
+const state = { files: [], sessions: [], dests: [null, null], running: false, cancel: false, manifest: [], lastManifest: "" };
+const HAS_API = typeof window.showDirectoryPicker === "function";
+if (!HAS_API) $("#noapi").style.display = "block";
+
+function log(msg, cls) {
+  const el = $("#log"), line = document.createElement("div");
+  line.textContent = new Date().toTimeString().slice(0, 8) + "  " + msg;
+  if (cls) line.className = cls;
+  el.appendChild(line);
+  while (el.childNodes.length > 400) el.removeChild(el.firstChild);
+  el.scrollTop = el.scrollHeight;
+}
+const enable = (id, on) => $(id).classList.toggle("disabled", !on);
+
+/* ---------- guardado de destinos (IndexedDB) ---------- */
+const idb = () => new Promise((res, rej) => { const r = indexedDB.open("monokamcopy", 1); r.onupgradeneeded = () => r.result.createObjectStore("h"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function idbSet(k, v) { try { const db = await idb(); await new Promise((res, rej) => { const t = db.transaction("h", "readwrite"); t.objectStore("h").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) { } }
+async function idbGet(k) { try { const db = await idb(); return await new Promise((res, rej) => { const r = db.transaction("h").objectStore("h").get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); } catch (e) { return undefined; } }
+async function idbDel(k) { try { const db = await idb(); await new Promise(res => { const t = db.transaction("h", "readwrite"); t.objectStore("h").delete(k); t.oncomplete = res; }); } catch (e) { } }
+
+/* ---------- 1. origen ---------- */
+async function scanDir(dir, prefix, out, inProxy) {
+  for await (const [name, h] of dir.entries()) {
+    if (name.startsWith(".")) continue;
+    if (h.kind === "directory") {
+      await scanDir(h, prefix + name + "/", out, inProxy || PROXY_DIRS.has(name.toUpperCase()));
+    } else {
+      const f = await h.getFile();
+      out.push({ handle: h, path: prefix + name, name, size: f.size, mtime: f.lastModified, type: classify(name), proxy: inProxy });
+      if (out.length % 50 === 0) $("#srcName").textContent = "Leyendo… " + out.length + " archivos";
+    }
+  }
+}
+$("#btnSrc").onclick = async () => {
+  try {
+    const dir = await showDirectoryPicker({ id: "mc-origen", mode: "read" });
+    $("#srcName").textContent = "Leyendo " + dir.name + "…";
+    const files = [];
+    await scanDir(dir, "", files, false);
+    state.files = files; if (!$("#project").value.trim()) $("#project").value = dir.name;
+    $("#srcName").innerHTML = "Origen: <b>" + dir.name.replace(/</g, "&lt;") + "</b>";
+    log("Origen «" + dir.name + "»: " + files.length + " archivos, " + fmtBytes(files.reduce((a, f) => a + f.size, 0)));
+    refresh(); maybeAutoStart();
+  } catch (e) { if (e.name !== "AbortError") { log("No se pudo leer el origen: " + e.message, "err"); $("#srcName").textContent = ""; } }
+};
+
+function activeFiles() { return state.files.filter(f => $("#proxy").checked || !f.proxy); }
+function refresh() {
+  const all = state.files, act = activeFiles();
+  const ign = all.length - act.length;
+  const by = {}; for (const f of act) { by[f.type] = by[f.type] || { n: 0, b: 0 }; by[f.type].n++; by[f.type].b += f.size; }
+  $("#srcSum").innerHTML = all.length
+    ? Object.entries(by).map(([t, v]) => `<span class="pill"><b>${t}</b> ${v.n} · ${fmtBytes(v.b)}</span>`).join("") + (ign ? `<span class="pill warn">${ign} miniaturas/proxys ignorados</span>` : "")
+    : "";
+  state.sessions = composeSessions(act, Math.max(0.25, +$("#gap").value || 6) * 3600e3);
+  const tb = $("#tbl tbody"); tb.innerHTML = "";
+  state.sessions.forEach((s, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><input type="text" value="${s.name}" data-i="${i}" aria-label="Nombre de la sesión ${i + 1}"></td><td>${s.files.length}</td><td>${fmtBytes(s.bytes)}</td><td>${fmtDT(s.start)}</td><td>${fmtDT(s.end)}</td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("input").forEach(inp => inp.oninput = () => { state.sessions[+inp.dataset.i].name = inp.value; });
+  enable("#c2", all.length > 0); enable("#c3", all.length > 0); enable("#c4", all.length > 0);
+  preflight();
+}
+["#gap", "#proxy"].forEach(id => $(id).onchange = () => { if (!state.running) { cancelAuto(); refresh(); } });
+["#verify", "#byType", "#project"].forEach(id => $(id).oninput = preflight);
+
+/* ---------- 3. destinos ---------- */
+function showDest(i) {
+  const h = state.dests[i];
+  $("#dName" + i).innerHTML = h ? "<b class='ok'>" + h.name.replace(/</g, "&lt;") + "</b>" : (i ? "sin conectar" : "sin conectar");
+  if (i === 1) $("#btnX1").style.display = h ? "" : "none";
+  preflight();
+}
+async function loadSaved() {
+  for (const i of [0, 1]) {
+    const h = await idbGet("dest" + i);
+    if (h && i === 0 && !state.dests[0]) { try { if ((await h.queryPermission({ mode: "readwrite" })) === "granted") { state.dests[0] = h; showDest(0); continue; } } catch (e) { } }
+    if (h && !state.dests[i]) { const b = $("#btnR" + i); b.textContent = "Reutilizar «" + h.name + "»"; b.style.display = ""; b.onclick = async () => {
+      try { if ((await h.requestPermission({ mode: "readwrite" })) === "granted") { state.dests[i] = h; b.style.display = "none"; showDest(i); maybeAutoStart(); } else log("Permiso denegado para «" + h.name + "»", "warn"); }
+      catch (e) { log("No se pudo reutilizar la carpeta: " + e.message, "err"); } }; }
+  }
+}
+for (const i of [0, 1]) $("#btnD" + i).onclick = async () => {
+  try {
+    const h = await showDirectoryPicker({ id: "mc-destino" + i, mode: "readwrite" });
+    if (state.dests[1 - i] && await state.dests[1 - i].isSameEntry(h)) { log("Los dos destinos no pueden ser la misma carpeta.", "err"); return; }
+    state.dests[i] = h; await idbSet("dest" + i, h); $("#btnR" + i).style.display = "none"; showDest(i); maybeAutoStart();
+  } catch (e) { if (e.name !== "AbortError") log("No se pudo conectar el destino: " + e.message, "err"); }
+};
+$("#btnX1").onclick = () => { state.dests[1] = null; idbDel("dest1"); showDest(1); };
+
+/* ---------- 4. revisión ---------- */
+function preflight() {
+  const act = activeFiles(), bytes = act.reduce((a, f) => a + f.size, 0), nd = state.dests.filter(Boolean).length;
+  $("#pre").innerHTML = `<div><b>${act.length}</b>archivos</div><div><b>${state.sessions.length}</b>sesiones</div><div><b>${fmtBytes(bytes)}</b>por destino</div><div><b>${nd || "—"}</b>destinos</div>`;
+  const w = [];
+  if (!nd) w.push("Elige al menos el destino A.");
+  w.push("El navegador no puede medir el espacio libre del disco: confirma que cada destino tenga más de " + fmtBytes(bytes) + " libres.");
+  $("#preWarn").textContent = w.join(" ");
+  $("#btnGo").disabled = state.running || !nd || !act.length;
+}
+
+/* ---------- copia ---------- */
+class Cancelled extends Error { }
+const dirCache = new Map();
+async function getDir(root, parts) {
+  const key = root.name + "\u0000" + parts.join("/");
+  if (dirCache.has(key + "\u0001" + (root._id ??= Math.random()))) return dirCache.get(key + "\u0001" + root._id);
+  const p = (async () => { let d = root; for (const part of parts) d = await d.getDirectoryHandle(part, { create: true }); return d; })();
+  dirCache.set(key + "\u0001" + root._id, p);
+  return p;
+}
+async function existingSize(dir, name) { try { return (await (await dir.getFileHandle(name)).getFile()).size; } catch (e) { return -1; } }
+function altName(name, n) { const i = name.lastIndexOf("."); return i < 0 ? name + "_" + n : name.slice(0, i) + "_" + n + name.slice(i); }
+async function pickName(dir, name, size) {
+  let n = 1, cand = name;
+  for (;;) {
+    const ex = await existingSize(dir, cand);
+    if (ex < 0) return { name: cand, skip: false };
+    if (ex === size) return { name: cand, skip: true };
+    cand = altName(name, ++n);
+  }
+}
+
+async function runCopy() {
+  const dests = state.dests.map((h, i) => h && { h, label: "ABCD"[i] }).filter(Boolean);
+  const act = state.sessions;
+  const project = sanitize($("#project").value) || "SIN-PROYECTO";
+  const byType = $("#byType").checked, verify = $("#verify").checked, conc = +$("#conc").value;
+  const tasks = act.flatMap((s, si) => s.files.map(f => ({ s, si, f })));
+  const total = tasks.reduce((a, t) => a + t.f.size, 0);
+  const weight = total * (1 + (verify ? dests.length : 0)) || 1;
+  let processed = 0, nOk = 0, nSkip = 0, nErr = 0, finished = 0;
+  state.manifest = []; dirCache.clear();
+  const setProg = (stage) => { const p = Math.min(100, processed / weight * 100); $("#bar").style.width = p + "%"; $("#pct").textContent = p.toFixed(0) + "%"; if (stage) $("#stage").textContent = stage; };
+  const bump = n => { processed += n; setProg(); };
+  const checkCancel = () => { if (state.cancel) throw new Cancelled(); };
+
+  async function doTask(t) {
+    const { s, f } = t, file = await f.handle.getFile();
+    const parts = [project, sanitize(s.name) || "SESION", ...(byType ? [f.type] : [])];
+    const tg = [];
+    for (const d of dests) {
+      const dir = await getDir(d.h, parts);
+      const pick = await pickName(dir, f.name, file.size);
+      tg.push({ d, dir, name: pick.name, skip: pick.skip, ok: true, crc: null, err: "" });
+    }
+    const live = tg.filter(x => !x.skip);
+    for (const x of tg.filter(x => x.skip)) { state.manifest.push([s.name, f.type, f.path, x.d.label, x.name, file.size, "", "OMITIDO (ya existe)"]); }
+    if (!live.length) { nSkip++; bump(file.size * (1 + (verify ? dests.length : 0))); finished++; return; }
+    if (tg.length > live.length) bump(0);
+    for (const x of live) { x.fh = await x.dir.getFileHandle(x.name, { create: true }); x.w = await x.fh.createWritable(); }
+    let crc = 0;
+    try {
+      const rd = file.stream().getReader();
+      for (;;) {
+        checkCancel();
+        const { done, value } = await rd.read();
+        if (done) break;
+        crc = crc32(crc, value);
+        await Promise.all(live.map(async x => { if (!x.ok) return; try { await x.w.write(value); } catch (e) { x.ok = false; x.err = e.message; } }));
+        bump(value.length);
+      }
+    } catch (e) {
+      await Promise.all(live.map(async x => { try { await x.w.abort(); } catch (_) { } try { await x.dir.removeEntry(x.name); } catch (_) { } }));
+      throw e;
+    }
+    for (const x of live) {
+      if (x.ok) { try { await x.w.close(); } catch (e) { x.ok = false; x.err = e.message; } }
+      else { try { await x.w.abort(); } catch (_) { } try { await x.dir.removeEntry(x.name); } catch (_) { } }
+    }
+    for (const x of live) {
+      let status = "COPIADO";
+      if (!x.ok) status = "ERROR: " + x.err;
+      else if (verify) {
+        try {
+          const f2 = await (await x.dir.getFileHandle(x.name)).getFile();
+          let c2 = 0;
+          if (f2.size !== file.size) throw new Error("tamaño distinto");
+          const r2 = f2.stream().getReader();
+          for (;;) { checkCancel(); const { done, value } = await r2.read(); if (done) break; c2 = crc32(c2, value); bump(value.length); }
+          if (c2 !== crc) throw new Error("CRC distinto");
+          status = "VERIFICADO";
+        } catch (e) { if (e instanceof Cancelled) throw e; status = "ERROR verificación: " + e.message; x.ok = false; }
+      }
+      if (!x.ok) { nErr++; log("✗ " + f.path + " → " + x.d.label + ": " + status, "err"); } else nOk++;
+      state.manifest.push([s.name, f.type, f.path, x.d.label, x.name, file.size, hex8(crc), status]);
+    }
+    finished++;
+    if (finished % 10 === 0 || finished === tasks.length) { setProg("Copiando… " + finished + " de " + tasks.length + " archivos"); }
+  }
+
+  const queue = [...tasks];
+  let fatal = null;
+  async function worker() {
+    while (queue.length && !fatal) {
+      const t = queue.shift();
+      try { await doTask(t); } catch (e) { fatal = e; }
+    }
+  }
+  setProg("Copiando… 0 de " + tasks.length + " archivos");
+  await Promise.all(Array.from({ length: conc }, worker));
+  if (fatal) throw fatal;
+  return { nOk, nSkip, nErr, total: tasks.length, project, dests };
+}
+
+async function writeManifests(res) {
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  const head = ["sesion", "tipo", "origen", "destino", "archivo_en_destino", "bytes", "crc32", "estado"];
+  const csv = [head, ...state.manifest].map(r => r.map(csvEsc).join(",")).join("\n");
+  state.lastManifest = csv; state.lastName = "MonokamCopy_" + res.project + "_" + stamp + ".csv";
+  for (const d of res.dests) {
+    try { const dir = await getDir(d.h, [res.project]); const fh = await dir.getFileHandle("_MONOKAMCOPY_" + stamp + ".csv", { create: true }); const w = await fh.createWritable(); await w.write(csv); await w.close(); }
+    catch (e) { log("No se pudo guardar el manifiesto en el destino " + d.label + ": " + e.message, "warn"); }
+  }
+}
+
+$("#btnGo").onclick = async () => {
+  if (state.running) return;
+  cancelAuto();
+  state.running = true; state.cancel = false; $("#btnGo").disabled = true; $("#btnStop").disabled = false; $("#done").innerHTML = ""; $("#log").textContent = "";
+  document.querySelectorAll("#c1,#c2,#c3").forEach(e => e.classList.add("disabled"));
+  const warnUnload = e => { e.preventDefault(); e.returnValue = ""; }; window.addEventListener("beforeunload", warnUnload);
+  let wl = null; try { wl = await navigator.wakeLock?.request("screen"); } catch (e) { }
+  const t0 = Date.now();
+  log("Iniciando copia…");
+  try {
+    const res = await runCopy();
+    $("#stage").textContent = "Terminado"; $("#bar").style.width = "100%"; $("#pct").textContent = "100%";
+    await writeManifests(res);
+    const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
+    const bad = res.nErr > 0;
+    $("#done").innerHTML = `<p class="${bad ? "err" : "ok"}"><b>${bad ? "Terminó con errores" : "Copia terminada y verificada"}</b> · ${res.nOk} copiados, ${res.nSkip} omitidos, ${res.nErr} con error · ${secs}s</p>
+      <p class="hint">${bad ? "Revisa el registro antes de formatear la tarjeta." : "Ya puedes expulsar la tarjeta desde Finder."} Se guardó un manifiesto CSV en cada destino.</p>
+      <button id="btnCsv">Descargar manifiesto (CSV)</button>`;
+    $("#btnCsv").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([state.lastManifest], { type: "text/csv" })); a.download = state.lastName; a.click(); };
+    log(bad ? "Terminado con errores." : "Terminado sin errores.", bad ? "err" : "ok");
+  } catch (e) {
+    $("#stage").textContent = e instanceof Cancelled ? "Cancelado" : "Detenido por un error";
+    log(e instanceof Cancelled ? "Copia cancelada. Los archivos a medias se borraron; los ya terminados quedan en el destino." : "Error: " + e.message, e instanceof Cancelled ? "warn" : "err");
+  } finally {
+    window.removeEventListener("beforeunload", warnUnload); try { await wl?.release(); } catch (e) { }
+    state.running = false; $("#btnStop").disabled = true;
+    document.querySelectorAll("#c1,#c2,#c3").forEach(e => e.classList.remove("disabled"));
+    preflight();
+  }
+};
+let autoTimer = null;
+function cancelAuto(msg) { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } const m = $("#auto-msg"); m.style.display = msg ? "" : "none"; m.textContent = msg || ""; }
+function maybeAutoStart() {
+  cancelAuto();
+  if (state.running || !$("#auto").checked || !activeFiles().length || !state.dests[0]) return;
+  let n = 5; const m = $("#auto-msg"); m.style.display = "";
+  const tick = () => { m.innerHTML = `Todo listo. Empiezo a copiar en <b>${n}</b>… <button id="btnAutoNo" style="min-height:32px;padding:4px 10px">Esperar</button>`; $("#btnAutoNo").onclick = () => cancelAuto("Pausado: pulsa «Copiar ahora» cuando quieras."); };
+  tick();
+  autoTimer = setInterval(() => { n--; if (n <= 0) { cancelAuto(); $("#btnGo").click(); } else tick(); }, 1000);
+}
+$("#btnStop").onclick = () => { state.cancel = true; $("#btnStop").disabled = true; log("Cancelando…", "warn"); };
+
+window.MC = { classify, crc32, composeSessions, sanitize, altName, state, refresh };
+if (HAS_API) loadSaved(); else document.querySelectorAll("button").forEach(b => b.disabled = true);
+</script>
+</body>
+</html>
