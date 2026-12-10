@@ -127,6 +127,7 @@ h2{font:700 24px/1.15 var(--display);letter-spacing:-.02em;margin:0}
 .prod-fold b{color:var(--acc2);font-weight:500}
 .qchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .qchips button{font:500 12.5px var(--body);color:var(--mute);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+.qchips.catchips button.on{color:var(--ink);border-color:var(--acc);background:rgba(217,106,29,.2)}
 .qchips button:hover{color:var(--ink);border-color:var(--acc)}
 
 
@@ -229,6 +230,7 @@ td input{padding:7px 9px;min-height:36px}
         <button class="mode" type="button" data-m="foto">Fotógrafo<small>Producto, alimentos, retrato</small></button>
         <button class="mode" type="button" data-m="evento">Cobertura de evento<small>Por franjas de horas</small></button>
         <button class="mode" type="button" data-m="film">Filmmaker<small>Producción de video</small></button>
+        <button class="mode" type="button" data-m="entrega">Entrega a cliente / editor<small>Carpetas por tipo de toma</small></button>
         <button class="mode" type="button" data-m="resp">Respaldo de agencia<small>Tal cual, sin renombrar</small></button>
         <button class="mode" type="button" data-m="custom">Personalizado<small>Tú decides</small></button>
       </div>
@@ -239,6 +241,7 @@ td input{padding:7px 9px;min-height:36px}
       </div>
       <label class="sw" style="margin-top:12px"><span><b>Renombrar archivos</b><small>Con autor, agencia, proyecto y fecha</small></span><input type="checkbox" id="rename"></label>
       <div id="tplBox" hidden><label class="f" for="tpl">Formato del nombre</label><input type="text" id="tpl" spellcheck="false"><p class="ex" id="tplEx"></p><p class="ex" style="margin-top:2px">Usa {autor} {agencia} {proyecto} {sesion} {fecha} {hora} {n} {orig}</p></div>
+      <label class="sw"><span><b>Clasificar por tipo de toma</b><small>Entrevista, diálogo, B-roll, toma de paso, música</small></span><input type="checkbox" id="cats"></label>
       <label class="sw"><span><b>Separar por tipo</b><small>VIDEOS, FOTOS, RAW, AUDIO</small></span><input type="checkbox" id="byType"></label>
     </section>
     <section class="card" id="prods">
@@ -349,7 +352,7 @@ const altName = (name, n) => { const i = name.lastIndexOf("."); return i < 0 ? n
 
 /* ============ estado ============ */
 const $ = s => document.querySelector(s);
-const state = { srcHandle: null, srcName: "", files: [], sessions: [], dests: [null, null], running: false, cancel: false, paused: false, manifest: [], failed: [], lastCsv: "", lastCsvName: "", run: null, labels: {} };
+const state = { srcHandle: null, srcName: "", files: [], sessions: [], dests: [null, null], running: false, cancel: false, paused: false, manifest: [], failed: [], lastCsv: "", lastCsvName: "", run: null, labels: {}, cats: {} };
 const HAS_API = typeof window.showDirectoryPicker === "function";
 if (!HAS_API) $("#noapi").style.display = "block";
 const store = { get(k, d) { try { const v = localStorage.getItem("mc." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("mc." + k, JSON.stringify(v)); } catch (e) { } } };
@@ -368,7 +371,7 @@ function log(msg, cls) {
 }
 
 /* ajustes recordados */
-for (const [id, def, prop] of [["#gap", "6", "value"], ["#conc", "2", "value"], ["#byType", true, "checked"], ["#verify", true, "checked"], ["#proxy", false, "checked"], ["#auto", true, "checked"], ["#author", "", "value"], ["#agency", "", "value"], ["#rename", false, "checked"], ["#tpl", "{autor}_{proyecto}_{fecha}_{n}", "value"]]) {
+for (const [id, def, prop] of [["#gap", "6", "value"], ["#conc", "2", "value"], ["#byType", true, "checked"], ["#verify", true, "checked"], ["#proxy", false, "checked"], ["#auto", true, "checked"], ["#author", "", "value"], ["#agency", "", "value"], ["#rename", false, "checked"], ["#cats", false, "checked"], ["#tpl", "{autor}_{proyecto}_{fecha}_{n}", "value"]]) {
   const el = $(id); el[prop] = store.get(id, def); el.addEventListener("change", () => store.set(id, el[prop]));
 }
 
@@ -466,7 +469,7 @@ function renderProds() {
     const hh = t => p2(new Date(t).getHours()) + ":" + p2(new Date(t).getMinutes());
     html += `<div class="prod" data-i="${i}"><div class="prod-top"><span><b>${hh(s.start)} – ${hh(s.end)}</b> · ${fmtDur((s.end - s.start) / 1000)}</span><span>${s.files.length} archivos · ${fmtBytes(s.bytes)} · ${Object.entries(tp).map(([k, v]) => v + " " + k.toLowerCase()).join(", ")}</span></div>
       <div class="sug"><div class="ghost"></div><input type="text" data-i="${i}" value="${esc(s.label)}" placeholder="Nombre de esta producción" aria-label="Nombre de la producción ${i + 1}" autocomplete="off" spellcheck="false"><span class="tab">Tab</span></div>
-      <div class="qchips"></div><div class="prod-fold"></div></div>`;
+      <div class="qchips"></div>${$("#cats").checked ? `<div class="qchips catchips" data-i="${i}">${CATS.map(c => `<button type="button" data-c="${c[0]}" class="${s.cat === c[0] ? "on" : ""}">${c[3]}</button>`).join("")}</div>` : ""}<div class="prod-fold"></div></div>`;
   });
   box.innerHTML = html;
   box.querySelectorAll(".prod").forEach(el => {
@@ -474,7 +477,7 @@ function renderProds() {
     const paint = () => {
       const typed = inp.value, foc = document.activeElement === inp, sug = foc ? suggest(s, typed) : "";
       gh.innerHTML = sug ? esc(typed) + "<i>" + esc(sug.slice(typed.length)) + "</i>" : ""; sg.classList.toggle("has", !!sug);
-      s.label = typed; s.name = sessFolder(s); state.labels[s.key] = typed; fold.innerHTML = "Carpeta: <b>" + esc(s.name) + "</b>";
+      s.label = typed; s.name = sessFolder(s); state.labels[s.key] = typed; fold.innerHTML = "Carpeta: <b>" + esc((state.cats && $("#cats").checked ? catFolder(s) + "/" : "") + s.name) + "</b>";
       ch.innerHTML = candidates(s).slice(0, 4).filter(n => n.toLowerCase() !== typed.toLowerCase()).map(n => `<button type="button">${esc(n)}</button>`).join("");
       ch.querySelectorAll("button").forEach(b => b.onclick = () => { inp.value = b.textContent; paint(); cancelAuto("Revisa los nombres y pulsa «Copiar»."); });
     };
@@ -485,6 +488,7 @@ function renderProds() {
       if (ev.key === "Tab" && !ev.shiftKey) { const sug = suggest(s, inp.value); if (sug) { ev.preventDefault(); inp.value = sug; paint(); } }
       else if (ev.key === "Enter") { ev.preventDefault(); const nx = box.querySelectorAll(".prod input")[i + 1]; nx ? nx.focus() : inp.blur(); }
     });
+    el.querySelectorAll(".catchips button").forEach(b => b.onclick = () => { s.cat = state.cats[s.key] = s.cat === b.dataset.c ? "" : b.dataset.c; el.querySelectorAll(".catchips button").forEach(x => x.classList.toggle("on", x.dataset.c === s.cat)); paint(); updateTpl(); cancelAuto("Revisa los nombres y pulsa «Copiar»."); });
     paint();
   });
 }
@@ -495,7 +499,7 @@ function refresh() {
   const by = {}; for (const f of act) { (by[f.type] ||= { n: 0, b: 0 }); by[f.type].n++; by[f.type].b += f.size; }
   const bytes = act.reduce((a, f) => a + f.size, 0);
   state.sessions = composeSessions(act, Math.max(0.25, +$("#gap").value || 6) * 3600e3);
-  for (const x of state.sessions) { const k = x.files[0].path + "|" + x.start; x.key = k; if (state.labels[k]) { x.label = state.labels[k]; x.name = sessFolder(x); } }
+  for (const x of state.sessions) { const k = x.files[0].path + "|" + x.start; x.key = k; if (state.labels[k]) { x.label = state.labels[k]; x.name = sessFolder(x); } x.cat = state.cats[k] ?? (x.files.every(f => f.type === "AUDIO") ? "musica" : ""); }
   $("#srcName").textContent = state.srcName;
   $("#srcSum").innerHTML = Object.entries(by).map(([t, v]) => `<span class="chip"><b>${t}</b> ${v.n} · ${fmtBytes(v.b)}</span>`).join("") + (ign ? `<span class="chip warn">${ign} miniaturas/proxys ignorados</span>` : "");
   $("#metaLine").textContent = act.length + " archivos · " + fmtBytes(bytes) + " · " + state.sessions.length + (state.sessions.length === 1 ? " sesión" : " sesiones");
@@ -584,7 +588,7 @@ async function runCopy(retry) {
   const bump = (n, si) => { run.processed += n; prog[si].d += n; };
 
   async function doTask(t) {
-    const { s, si, f } = t, file = await f.handle.getFile(), parts = [project, sanitize(s.name) || "SESION", ...(byType ? [f.type] : [])];
+    const { s, si, f } = t, file = await f.handle.getFile(), parts = [project, ...($("#cats").checked ? [catFolder(s)] : []), sanitize(s.name) || "SESION", ...(byType ? [f.type] : [])];
     run.cur = f.path;
     const tg = [];
     for (const d of dests) { const dir = await getDir(d.h, parts), pk = await pickName(dir, mkName(f, s, f.seq || 1), file.size); tg.push({ d, dir, name: pk.name, skip: pk.skip, ok: true, err: "" }); }
@@ -736,19 +740,26 @@ function maybeAutoStart() {
 }
 
 
+/* ============ tipo de toma (entrega a cliente / editor) ============ */
+const CATS = [["entrevista", "01_ENTREVISTAS", "ENTREVISTA", "Entrevista"], ["dialogo", "02_DIALOGO", "DIALOGO", "Diálogo"], ["broll", "03_B-ROLL", "BROLL", "B-roll"], ["paso", "04_TOMAS_DE_PASO", "PASO", "Toma de paso"], ["musica", "05_MUSICA_Y_AUDIO", "MUSICA", "Música / audio"]];
+const catOf = s => $("#cats").checked ? (CATS.find(c => c[0] === s.cat) || null) : null;
+const catFolder = s => { const c = catOf(s); return c ? c[1] : "06_SIN_CLASIFICAR"; };
+const catCode = s => { const c = catOf(s); return c ? c[2] : "SIN-CLASIF"; };
+
 /* ============ modos de copia ============ */
 const MODES = {
   foto: { gap: "6", byType: true, rename: true, tpl: "{autor}_{proyecto}_{fecha}_{n}" },
   evento: { gap: "3", byType: true, rename: true, tpl: "{agencia}_{proyecto}_{fecha}_{hora}_{n}" },
   film: { gap: "12", byType: true, rename: false, tpl: "{proyecto}_{sesion}_{n}" },
   resp: { gap: "24", byType: false, rename: false, tpl: "{orig}" },
+  entrega: { gap: "6", byType: false, rename: true, tpl: "{proyecto}_{cat}_{sesion}_{n}", cats: true },
   custom: null
 };
 const mkName = (f, s, seq) => {
   if (!$("#rename").checked) return f.name;
   const i = f.name.lastIndexOf("."), ext = i < 0 ? "" : f.name.slice(i), base = i < 0 ? f.name : f.name.slice(0, i), d = new Date(f.mtime);
   const proj = sanitize($("#project").value) || sanitize(state.srcName) || "SIN-PROYECTO";
-  const map = { autor: $("#author").value, agencia: $("#agency").value, proyecto: proj, sesion: sanitize(s.label || "") || "S" + s.idx, fecha: dayKey(f.mtime).replace(/-/g, ""), hora: p2(d.getHours()) + p2(d.getMinutes()), n: String(seq).padStart(4, "0"), orig: base };
+  const map = { autor: $("#author").value, agencia: $("#agency").value, proyecto: proj, sesion: sanitize(s.label || "") || "S" + s.idx, cat: $("#cats").checked ? catCode(s) : "", fecha: dayKey(f.mtime).replace(/-/g, ""), hora: p2(d.getHours()) + p2(d.getMinutes()), n: String(seq).padStart(4, "0"), orig: base };
   let out = ($("#tpl").value || "{orig}_{n}").replace(/\{(\w+)\}/g, (_, k) => map[k] ?? "");
   out = sanitize(out).replace(/\s+/g, "-").replace(/[_\- ]{2,}/g, "_").replace(/^[_\- ]+|[_\- ]+$/g, "");
   return (out || base) + ext;
@@ -760,12 +771,13 @@ function updateTpl() {
 }
 function setMode(m, apply) {
   store.set("mode", m); document.querySelectorAll("#modes .mode").forEach(b => b.classList.toggle("on", b.dataset.m === m));
-  const c = MODES[m]; if (apply && c) { $("#gap").value = c.gap; $("#byType").checked = c.byType; $("#rename").checked = c.rename; $("#tpl").value = c.tpl; for (const id of ["#gap", "#byType", "#rename", "#tpl"]) { const el = $(id); store.set(id, el.type === "checkbox" ? el.checked : el.value); } if (state.view === "ready") { cancelAuto(); refresh(); } }
+  const c = MODES[m]; if (apply && c) { $("#gap").value = c.gap; $("#byType").checked = c.byType; $("#rename").checked = c.rename; $("#cats").checked = !!c.cats; $("#tpl").value = c.tpl; for (const id of ["#gap", "#byType", "#rename", "#tpl", "#cats"]) { const el = $(id); store.set(id, el.type === "checkbox" ? el.checked : el.value); } if (state.view === "ready") { cancelAuto(); refresh(); } }
   updateTpl();
 }
 document.querySelectorAll("#modes .mode").forEach(b => b.onclick = () => setMode(b.dataset.m, true));
-["#rename", "#tpl", "#author", "#agency", "#project", "#byType"].forEach(id => $(id).addEventListener("input", () => { if (id !== "#project" && id !== "#author" && id !== "#agency") setMode("custom", false); else updateTpl(); cancelAuto(); }));
+["#rename", "#tpl", "#author", "#agency", "#project", "#byType", "#cats"].forEach(id => $(id).addEventListener("input", () => { if (id !== "#project" && id !== "#author" && id !== "#agency") setMode("custom", false); else updateTpl(); cancelAuto(); }));
 $("#rename").addEventListener("change", () => { setMode("custom", false); });
+$("#cats").addEventListener("change", () => { if (state.view === "ready") renderProds(); updateTpl(); });
 setMode(store.get("mode", "foto"), false);
 
 /* ============ historial (IndexedDB) ============ */
