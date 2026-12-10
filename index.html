@@ -102,6 +102,25 @@ h2{font:700 24px/1.15 var(--display);letter-spacing:-.02em;margin:0}
 .check svg{width:40px;height:40px;stroke:var(--ok);fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .check.bad svg{stroke:var(--err)}
 
+
+/* producciones */
+.day{font:500 11px var(--mono);letter-spacing:1.2px;color:var(--mute);text-transform:uppercase;margin:18px 0 8px}
+.prod{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--glass)}
+.prod-top{display:flex;justify-content:space-between;gap:10px;font:12.5px var(--mono);color:var(--mute);margin-bottom:10px;flex-wrap:wrap}
+.prod-top b{color:var(--ink);font-weight:600}
+.sug{position:relative}
+.sug .ghost,.sug input{font:inherit;font-size:16px;padding:11px 14px;min-height:46px;border-radius:12px;border:1px solid var(--line);width:100%;box-sizing:border-box;letter-spacing:0}
+.sug .ghost{position:absolute;inset:0;color:transparent;background:transparent;border-color:transparent;white-space:pre;overflow:hidden;pointer-events:none;display:flex;align-items:center}
+.sug .ghost i{font-style:normal;color:var(--mute);opacity:.75}
+.sug input{position:relative;background:transparent}
+.sug .tab{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:500 10.5px var(--mono);color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 6px;pointer-events:none;display:none}
+.sug.has .tab{display:block}
+.prod-fold{font:12.5px var(--mono);color:var(--mute);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prod-fold b{color:var(--acc2);font-weight:500}
+.qchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.qchips button{font:500 12.5px var(--body);color:var(--mute);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+.qchips button:hover{color:var(--ink);border-color:var(--acc)}
+
 /* ajustes */
 details.card{padding:0}
 details.card>summary{list-style:none;cursor:pointer;padding:16px 22px;font-weight:600;display:flex;justify-content:space-between;align-items:center;min-height:52px}
@@ -178,21 +197,24 @@ td input{padding:7px 9px;min-height:36px}
       </div>
       <p class="note" id="preInfo"></p>
     </section>
+    <section class="card" id="prods">
+      <div class="row between" style="align-items:flex-start;gap:14px"><div><div class="label">Producciones detectadas</div><p class="note" style="margin:2px 0 0" id="prodHint"></p></div>
+        <div style="min-width:120px"><label class="f" for="gap" style="margin-top:0">Pausa que separa</label><select id="gap"><option value="1">1 hora</option><option value="2">2 horas</option><option value="3">3 horas</option><option value="6">6 horas</option><option value="12">12 horas</option></select></div></div>
+      <div id="prodList"></div>
+    </section>
     <div class="countdown" id="auto-msg"></div>
     <div class="actions" style="margin-top:0"><button class="btn primary xl" id="btnGo">Copiar</button></div>
     <details class="card" id="c2">
-      <summary>Ajustes y sesiones</summary>
+      <summary>Ajustes</summary>
       <div class="inner">
         <div class="grid2">
           <div><label class="f" for="project">Nombre del proyecto (carpeta)</label><input type="text" id="project" placeholder="Se usa el nombre de la tarjeta"></div>
-          <div><label class="f" for="gap">Nueva sesión tras una pausa de (horas)</label><input type="number" id="gap" value="6" min="0.25" max="72" step="0.25"></div>
           <div><label class="f" for="conc">Archivos a la vez</label><select id="conc"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
         </div>
         <label class="chk"><input type="checkbox" id="byType" checked> Separar por tipo: VIDEOS, FOTOS, RAW, AUDIO</label>
         <label class="chk"><input type="checkbox" id="verify" checked> Verificar cada archivo (más seguro, algo más lento)</label>
         <label class="chk"><input type="checkbox" id="proxy"> Incluir miniaturas y proxys de la cámara</label>
         <label class="chk"><input type="checkbox" id="auto" checked> Empezar a copiar automáticamente</label>
-        <div style="overflow-x:auto"><table id="tbl"><thead><tr><th>Sesión (carpeta)</th><th>Archivos</th><th>Tamaño</th><th>Desde</th><th>Hasta</th></tr></thead><tbody></tbody></table></div>
       </div>
     </details>
   </div>
@@ -258,6 +280,7 @@ const fmtDur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3
 const sanitize = s => s.replace(/[\\/:*?"<>|\x00-\x1f]/g, "-").replace(/\s+/g, " ").trim().replace(/^\.+/, "");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const csvEsc = v => { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const sessFolder = s => s.day + "_" + (sanitize(s.label || "") || "S" + s.idx);
 function composeSessions(files, gapMs) {
   const sorted = [...files].sort((a, b) => a.mtime - b.mtime), sessions = [], perDay = {};
   let cur = null;
@@ -265,14 +288,14 @@ function composeSessions(files, gapMs) {
     if (!cur || f.mtime - cur.end > gapMs) { cur = { files: [], start: f.mtime, end: f.mtime, bytes: 0 }; sessions.push(cur); }
     cur.files.push(f); cur.end = f.mtime; cur.bytes += f.size;
   }
-  for (const s of sessions) { const k = dayKey(s.start); perDay[k] = (perDay[k] || 0) + 1; s.name = k + "_S" + perDay[k]; }
+  for (const s of sessions) { const k = dayKey(s.start); perDay[k] = (perDay[k] || 0) + 1; s.day = k; s.idx = perDay[k]; s.label = ""; s.name = sessFolder(s); }
   return sessions;
 }
 const altName = (name, n) => { const i = name.lastIndexOf("."); return i < 0 ? name + "_" + n : name.slice(0, i) + "_" + n + name.slice(i); };
 
 /* ============ estado ============ */
 const $ = s => document.querySelector(s);
-const state = { srcHandle: null, srcName: "", files: [], sessions: [], dests: [null, null], running: false, cancel: false, paused: false, manifest: [], failed: [], lastCsv: "", lastCsvName: "", run: null };
+const state = { srcHandle: null, srcName: "", files: [], sessions: [], dests: [null, null], running: false, cancel: false, paused: false, manifest: [], failed: [], lastCsv: "", lastCsvName: "", run: null, labels: {} };
 const HAS_API = typeof window.showDirectoryPicker === "function";
 if (!HAS_API) $("#noapi").style.display = "block";
 const store = { get(k, d) { try { const v = localStorage.getItem("mc." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("mc." + k, JSON.stringify(v)); } catch (e) { } } };
@@ -291,7 +314,7 @@ function log(msg, cls) {
 }
 
 /* ajustes recordados */
-for (const [id, def, prop] of [["#gap", 6, "value"], ["#conc", "2", "value"], ["#byType", true, "checked"], ["#verify", true, "checked"], ["#proxy", false, "checked"], ["#auto", true, "checked"]]) {
+for (const [id, def, prop] of [["#gap", "6", "value"], ["#conc", "2", "value"], ["#byType", true, "checked"], ["#verify", true, "checked"], ["#proxy", false, "checked"], ["#auto", true, "checked"]]) {
   const el = $(id); el[prop] = store.get(id, def); el.addEventListener("change", () => store.set(id, el[prop]));
 }
 
@@ -359,22 +382,70 @@ async function startDemo() {
 }
 $("#btnDemo").onclick = startDemo;
 
+
+/* ============ producciones: nombres con sugerencia (Tab) ============ */
+const PRESETS = ["Entrevista", "Making of", "Backstage", "Evento", "Exteriores", "Interiores", "Tomas de apoyo", "Producto", "Corporativo", "Boda", "Spot", "Reportaje", "Drone", "Detrás de cámaras"];
+const dayLabel = k => { const t = new Date(k + "T12:00:00"), n = new Date(); n.setHours(12, 0, 0, 0); const d = Math.round((n - t) / 864e5); const nm = t.toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" }); return (d === 0 ? "Hoy · " : d === 1 ? "Ayer · " : "") + nm; };
+const dayPart = h => h < 12 ? "Mañana" : h < 19 ? "Tarde" : "Noche";
+function candidates(s) {
+  const used = new Set(state.sessions.filter(x => x !== s).map(x => (x.label || "").toLowerCase()));
+  const hist = store.get("names", []), out = [];
+  for (const n of [...hist, dayPart(new Date(s.start).getHours()), ...PRESETS]) if (n && !used.has(n.toLowerCase()) && !out.some(o => o.toLowerCase() === n.toLowerCase())) out.push(n);
+  return out;
+}
+function suggest(s, typed) {
+  const c = candidates(s), t = typed.toLowerCase();
+  return t ? (c.find(n => n.toLowerCase().startsWith(t) && n.length > typed.length) || "") : (c[0] || "");
+}
+function rememberNames() {
+  const cur = state.sessions.map(s => (s.label || "").trim()).filter(Boolean); if (!cur.length) return;
+  const hist = store.get("names", []).filter(n => !cur.some(c => c.toLowerCase() === n.toLowerCase()));
+  store.set("names", [...cur, ...hist].slice(0, 30));
+}
+function renderProds() {
+  const box = $("#prodList"), ss = state.sessions;
+  $("#prodHint").textContent = ss.length === 1 ? "Una sola producción. Ponle nombre (opcional)." : ss.length + " producciones. Ponle nombre a cada una: escribe y pulsa Tab para aceptar la sugerencia.";
+  let html = "", lastDay = "";
+  ss.forEach((s, i) => {
+    if (s.day !== lastDay) { html += `<div class="day">${esc(dayLabel(s.day))}</div>`; lastDay = s.day; }
+    const tp = {}; for (const f of s.files) tp[f.type] = (tp[f.type] || 0) + 1;
+    const hh = t => p2(new Date(t).getHours()) + ":" + p2(new Date(t).getMinutes());
+    html += `<div class="prod" data-i="${i}"><div class="prod-top"><span><b>${hh(s.start)} – ${hh(s.end)}</b> · ${fmtDur((s.end - s.start) / 1000)}</span><span>${s.files.length} archivos · ${fmtBytes(s.bytes)} · ${Object.entries(tp).map(([k, v]) => v + " " + k.toLowerCase()).join(", ")}</span></div>
+      <div class="sug"><div class="ghost"></div><input type="text" data-i="${i}" value="${esc(s.label)}" placeholder="Nombre de esta producción" aria-label="Nombre de la producción ${i + 1}" autocomplete="off" spellcheck="false"><span class="tab">Tab</span></div>
+      <div class="qchips"></div><div class="prod-fold"></div></div>`;
+  });
+  box.innerHTML = html;
+  box.querySelectorAll(".prod").forEach(el => {
+    const i = +el.dataset.i, s = ss[i], inp = el.querySelector("input"), gh = el.querySelector(".ghost"), sg = el.querySelector(".sug"), ch = el.querySelector(".qchips"), fold = el.querySelector(".prod-fold");
+    const paint = () => {
+      const typed = inp.value, sug = document.activeElement === inp || !typed ? suggest(s, typed) : suggest(s, typed);
+      gh.innerHTML = sug ? esc(typed) + "<i>" + esc(sug.slice(typed.length)) + "</i>" : ""; sg.classList.toggle("has", !!sug && document.activeElement === inp);
+      s.label = typed; s.name = sessFolder(s); state.labels[s.key] = typed; fold.innerHTML = "Carpeta: <b>" + esc(s.name) + "</b>";
+      ch.innerHTML = candidates(s).slice(0, 4).filter(n => n.toLowerCase() !== typed.toLowerCase()).map(n => `<button type="button">${esc(n)}</button>`).join("");
+      ch.querySelectorAll("button").forEach(b => b.onclick = () => { inp.value = b.textContent; paint(); cancelAuto("Revisa los nombres y pulsa «Copiar»."); });
+    };
+    inp.addEventListener("input", () => { cancelAuto("Revisa los nombres y pulsa «Copiar»."); paint(); });
+    inp.addEventListener("focus", () => { cancelAuto("Revisa los nombres y pulsa «Copiar»."); paint(); });
+    inp.addEventListener("blur", () => { paint(); });
+    inp.addEventListener("keydown", ev => {
+      if (ev.key === "Tab" && !ev.shiftKey) { const sug = suggest(s, inp.value); if (sug) { ev.preventDefault(); inp.value = sug; paint(); } }
+      else if (ev.key === "Enter") { ev.preventDefault(); const nx = box.querySelectorAll(".prod input")[i + 1]; nx ? nx.focus() : inp.blur(); }
+    });
+    paint();
+  });
+}
+
 const activeFiles = () => state.files.filter(f => $("#proxy").checked || !f.proxy);
 function refresh() {
   const all = state.files, act = activeFiles(), ign = all.length - act.length;
   const by = {}; for (const f of act) { (by[f.type] ||= { n: 0, b: 0 }); by[f.type].n++; by[f.type].b += f.size; }
   const bytes = act.reduce((a, f) => a + f.size, 0);
   state.sessions = composeSessions(act, Math.max(0.25, +$("#gap").value || 6) * 3600e3);
+  for (const x of state.sessions) { const k = x.files[0].path + "|" + x.start; x.key = k; if (state.labels[k]) { x.label = state.labels[k]; x.name = sessFolder(x); } }
   $("#srcName").textContent = state.srcName;
   $("#srcSum").innerHTML = Object.entries(by).map(([t, v]) => `<span class="chip"><b>${t}</b> ${v.n} · ${fmtBytes(v.b)}</span>`).join("") + (ign ? `<span class="chip warn">${ign} miniaturas/proxys ignorados</span>` : "");
   $("#metaLine").textContent = act.length + " archivos · " + fmtBytes(bytes) + " · " + state.sessions.length + (state.sessions.length === 1 ? " sesión" : " sesiones");
-  const tb = $("#tbl tbody"); tb.innerHTML = "";
-  state.sessions.forEach((s, i) => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td><input type="text" value="${esc(s.name)}" data-i="${i}" aria-label="Nombre de la sesión ${i + 1}"></td><td>${s.files.length}</td><td>${fmtBytes(s.bytes)}</td><td>${fmtDT(s.start)}</td><td>${fmtDT(s.end)}</td>`;
-    tb.appendChild(tr);
-  });
-  tb.querySelectorAll("input").forEach(inp => inp.oninput = () => { state.sessions[+inp.dataset.i].name = inp.value; });
+  renderProds();
   preflight();
 }
 ["#gap", "#proxy"].forEach(id => $(id).addEventListener("change", () => { if (!state.running && state.view === "ready") { cancelAuto(); refresh(); } }));
@@ -445,6 +516,7 @@ async function pickName(dir, name, size) {
 async function gate() { while (state.paused && !state.cancel) await sleep(150); if (state.cancel) throw new Cancelled(); }
 
 async function runCopy(retry) {
+  if (!retry) rememberNames();
   const dests = state.dests.map((h, i) => h && { h, label: "ABCD"[i] }).filter(Boolean), nd = dests.length;
   const project = sanitize($("#project").value) || sanitize(state.srcName) || "SIN-PROYECTO";
   const byType = $("#byType").checked, verify = $("#verify").checked, conc = +$("#conc").value;
@@ -602,6 +674,7 @@ function cancelAuto(msg) { if (autoTimer) { clearInterval(autoTimer); autoTimer 
 function maybeAutoStart() {
   cancelAuto();
   if (state.running || state.view !== "ready" || !$("#auto").checked || !activeFiles().length || !state.dests[0]) return;
+  if (state.sessions.length > 1) { $("#auto-msg").innerHTML = "Hay " + state.sessions.length + " producciones: ponles nombre y pulsa «Copiar»."; return; }
   let n = 5; const tick = () => { $("#auto-msg").innerHTML = `Todo listo. Empiezo a copiar en <b>${n}</b> · <a href="#" id="btnAutoNo" style="color:inherit">esperar</a>`; $("#btnAutoNo").onclick = ev => { ev.preventDefault(); cancelAuto("Pausado. Pulsa «Copiar» cuando quieras."); }; };
   tick(); autoTimer = setInterval(() => { n--; if (n <= 0) { cancelAuto(); start(); } else tick(); }, 1000);
 }
