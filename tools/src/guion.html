@@ -1,0 +1,33 @@
+---
+slug: guion
+title: Duración de guion y locución
+desc: Pega tu guion y mira cuánto dura leído en voz alta, escena por escena. O dime cuánto debe durar y te digo a qué velocidad hay que leer.
+cat: Preproducción
+order: 14
+---
+<div class="cols">
+<section class="card"><div class="row between wrap"><div class="label" style="margin:0">Guion o texto de locución</div><label class="btn sm" style="cursor:pointer">Abrir .txt<input type="file" id="file" accept=".txt,.md" hidden></label></div>
+<textarea id="t" data-save="t" style="min-height:300px;margin-top:10px" placeholder="Pega tu guion aquí. Separa las escenas con una línea en blanco."></textarea>
+<div class="actions"><button class="btn sm" id="clean" type="button">Quitar indicaciones [entre corchetes] y (paréntesis)</button><button class="btn sm" id="copy" type="button">Copiar texto limpio</button></div></section>
+<aside class="card" style="position:sticky;top:12px"><div class="label">Resultado</div>
+<div class="kpis"><div class="kpi"><b id="w">0</b><span>palabras</span></div><div class="kpi"><b id="ch">0</b><span>caracteres</span></div></div>
+<div class="label" style="margin-top:14px">Velocidad de lectura</div><div class="chips" id="sp"></div>
+<div class="kpis" style="margin-top:12px"><div class="kpi big"><b id="dur">—</b><span>duración total</span></div></div>
+<div class="label" style="margin-top:14px">¿Tiene que durar…?</div><div class="row"><input type="number" id="goal" data-save="goal" value="60" min="5" style="max-width:110px"><span class="note" style="margin:0">segundos →</span><b id="need" class="mono"></b></div>
+<p class="note" id="adv"></p></aside></div>
+<section class="card"><div class="label">Escena por escena</div><div style="overflow-x:auto"><table id="sc"></table></div></section>
+<script>
+const SP=[["Calmado",130],["Normal",155],["Dinámico",180]];let spd=store.get("spd",155);
+const clean=s=>s.replace(/\[[^\]]*\]/g,"").replace(/\([^)]*\)/g,"").replace(/[ \t]+\n/g,"\n").replace(/ {2,}/g," ");
+const wc=s=>(s.trim().match(/\S+/g)||[]).length;
+const fm=s=>{s=Math.round(s);return Math.floor(s/60)+":"+p2(s%60)};
+function draw(){const t=$("#t").value,W=wc(t);$("#w").textContent=W;$("#ch").textContent=t.length;
+$("#sp").innerHTML=SP.map(s=>`<button type="button" class="${s[1]===spd?"on":""}" data-s="${s[1]}">${s[0]} · ${s[1]}</button>`).join("");$$("#sp button").forEach(b=>b.onclick=()=>{spd=+b.dataset.s;store.set("spd",spd);draw()});
+const sec=W/spd*60;$("#dur").textContent=fm(sec);const g=num($("#goal").value),need=g?W/(g/60):0;$("#need").textContent=Math.round(need)+" palabras/min";
+$("#adv").textContent=!W?"":need>190?"Es demasiado texto para ese tiempo: recorta ~"+Math.ceil(W-g/60*170)+" palabras o alarga el video.":need<110?"Te sobra tiempo: puedes leer más lento o añadir ~"+Math.floor(g/60*150-W)+" palabras.":"Es un ritmo natural de locución.";
+const scenes=t.split(/\n\s*\n/).filter(x=>x.trim());$("#sc").innerHTML="<tr><th>#</th><th>Texto</th><th class='num'>Palabras</th><th class='num'>Duración</th></tr>"+scenes.map((s,i)=>`<tr><td class="mono">${i+1}</td><td>${esc(s.trim().slice(0,90))}${s.trim().length>90?"…":""}</td><td class="num">${wc(s)}</td><td class="num mono">${fm(wc(s)/spd*60)}</td></tr>`).join("");window.GU={wc,clean}}
+autosave();$("#t").addEventListener("input",draw);$("#goal").addEventListener("input",draw);
+$("#file").onchange=async e=>{const f=e.target.files[0];if(f){$("#t").value=await f.text();store.set("f.t",$("#t").value);draw()}};
+$("#clean").onclick=()=>{$("#t").value=clean($("#t").value);store.set("f.t",$("#t").value);draw()};$("#copy").onclick=()=>copyText(clean($("#t").value));
+draw();
+</script>

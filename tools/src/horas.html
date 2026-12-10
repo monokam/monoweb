@@ -1,0 +1,43 @@
+---
+slug: horas
+title: Registro de horas y cobro
+desc: Cronometra el tiempo que dedicas a cada cliente y proyecto y calcula cuánto cobrar. Exporta el resumen para tu factura.
+cat: Negocio
+order: 11
+---
+<div class="cols">
+<section class="card">
+  <div class="grid2"><div><label class="f">Cliente</label><input type="text" id="cli" data-save="cli" list="clis" placeholder="Cliente"></div><div><label class="f">Proyecto / tarea</label><input type="text" id="task" data-save="task" placeholder="Edición del spot"></div></div><datalist id="clis"></datalist>
+  <div class="row between wrap" style="margin-top:16px"><div class="kpi big" style="min-width:210px"><b id="clock" class="mono">00:00:00</b><span id="clockSt">Detenido</span></div><div class="actions" style="margin:0"><button class="btn primary" id="toggle" type="button">▶ Iniciar</button></div></div>
+  <div class="label" style="margin-top:20px">Añadir tiempo manual</div>
+  <div class="row wrap"><div style="width:150px"><input type="date" id="mdate"></div><div style="width:120px"><input type="number" id="mmin" placeholder="Minutos" min="1"></div><button class="btn sm" id="madd" type="button">Añadir</button></div>
+  <div style="overflow-x:auto;margin-top:16px"><table id="tb"></table></div>
+</section>
+<aside class="card" style="position:sticky;top:12px">
+  <div class="label">Cobro</div>
+  <div class="grid2"><div><label class="f">Tarifa por hora</label><input type="number" id="rate" data-save="rate" value="25" min="0"></div><div><label class="f">Redondear a (min)</label><select id="rnd" data-save="rnd"><option value="1">1</option><option value="15">15</option><option value="30">30</option></select></div></div>
+  <div class="kpis" style="margin-top:12px"><div class="kpi"><b id="tH">0 h</b><span>tiempo total</span></div><div class="kpi big"><b id="tM">$0</b><span>a cobrar</span></div></div>
+  <div id="byCli" style="margin-top:12px"></div>
+  <div class="actions"><button class="btn" id="csv" type="button">Exportar CSV</button><button class="btn danger sm" id="clr" type="button">Borrar todo</button></div>
+</aside>
+</div>
+<script>
+let E=store.get("E",[]),run=store.get("run",null);autosave();
+const hm=min=>Math.floor(min/60)+" h "+p2(Math.round(min%60))+" min";
+const rd=min=>{const r=+$("#rnd").value;return r>1?Math.ceil(min/r)*r:min};
+function totals(){const by={};for(const e of E){const k=e.c||"(sin cliente)";by[k]=(by[k]||0)+rd(e.m)}const tot=Object.values(by).reduce((a,b)=>a+b,0);return{by,tot,money:tot/60*num($("#rate").value)}}
+function draw(){store.set("E",E);const t=totals();
+$("#clis").innerHTML=[...new Set(E.map(e=>e.c).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");
+$("#tb").innerHTML="<tr><th>Fecha</th><th>Cliente</th><th>Tarea</th><th class='num'>Tiempo</th><th></th></tr>"+[...E].reverse().map(e=>`<tr><td class="mono">${esc(e.d)}</td><td>${esc(e.c)}</td><td>${esc(e.t)}</td><td class="num">${hm(e.m)}</td><td><button class="x" data-id="${e.id}" type="button">×</button></td></tr>`).join("");
+$$("#tb [data-id]").forEach(b=>b.onclick=()=>{E=E.filter(e=>e.id!==b.dataset.id);draw()});
+$("#tH").textContent=hm(t.tot);$("#tM").textContent=money(t.money);
+$("#byCli").innerHTML=Object.entries(t.by).map(([c,m])=>`<div class="row between" style="padding:6px 0;border-top:1px solid var(--line)"><span>${esc(c)}</span><b class="mono">${hm(m)} · ${money(m/60*num($("#rate").value))}</b></div>`).join("");window.HRS={totals,E:()=>E}}
+function tick(){if(run){const s=Math.floor((Date.now()-run.t0)/1000);$("#clock").textContent=p2(Math.floor(s/3600))+":"+p2(Math.floor(s%3600/60))+":"+p2(s%60);$("#clockSt").textContent="Corriendo · "+(run.c||"sin cliente");$("#toggle").textContent="■ Detener"}else{$("#clock").textContent="00:00:00";$("#clockSt").textContent="Detenido";$("#toggle").textContent="▶ Iniciar"}}
+$("#toggle").onclick=()=>{if(!run){run={t0:Date.now(),c:$("#cli").value,t:$("#task").value}}else{const m=Math.max(1,Math.round((Date.now()-run.t0)/60000));E.push({id:uid(),d:new Date().toISOString().slice(0,10),c:run.c,t:run.t,m});run=null}store.set("run",run);tick();draw()};
+$("#mdate").value=new Date().toISOString().slice(0,10);
+$("#madd").onclick=()=>{const m=+$("#mmin").value;if(m>0){E.push({id:uid(),d:$("#mdate").value,c:$("#cli").value,t:$("#task").value,m});$("#mmin").value="";draw()}};
+["#rate","#rnd"].forEach(s=>$(s).addEventListener("input",draw));
+$("#csv").onclick=()=>download("horas.csv",["fecha,cliente,tarea,minutos,horas_redondeadas,importe",...E.map(e=>[e.d,e.c,e.t,e.m,(rd(e.m)/60).toFixed(2),(rd(e.m)/60*num($("#rate").value)).toFixed(2)].map(csvEsc).join(","))].join("\n"),"text/csv");
+$("#clr").onclick=()=>{if(confirm("¿Borrar todos los registros?")){E=[];draw()}};
+setInterval(tick,500);tick();draw();
+</script>

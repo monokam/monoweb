@@ -1,0 +1,31 @@
+---
+slug: redes
+title: Medidas para redes sociales
+desc: Resolución, proporción y zonas seguras de Reels, TikTok, Shorts, YouTube y más. Y una calculadora para recortar tu video a cada formato.
+cat: Postproducción
+order: 13
+---
+<section class="card"><div class="label">Formato</div><div class="chips" id="fm"></div>
+<div class="cols" style="margin-top:16px"><div><div id="stage" style="position:relative;margin:auto;background:#101014;border:1px solid var(--line);border-radius:14px;overflow:hidden"></div></div>
+<div><div class="kpis" style="grid-template-columns:repeat(2,1fr)"><div class="kpi big"><b id="res">—</b><span>resolución</span></div><div class="kpi"><b id="ar">—</b><span>proporción</span></div></div><div id="info" class="note" style="font-size:14px;line-height:1.6;margin-top:12px"></div></div></div></section>
+<section class="card"><div class="label">Calculadora de recorte</div><div class="grid3"><div><label class="f">Ancho de tu video (px)</label><input type="number" id="sw" value="3840"></div><div><label class="f">Alto de tu video (px)</label><input type="number" id="sh" value="2160"></div></div><div style="overflow-x:auto;margin-top:12px"><table id="crop"></table></div><p class="note">Recorte centrado. «Escala» es cuánto se reduce o se amplía respecto a tu video original para llenar el cuadro.</p></section>
+<script>
+const F=[
+{n:"Reels / TikTok / Shorts",w:1080,h:1920,safe:{t:14,b:24,l:6,r:12},tip:"Vertical 9:16. Deja libre arriba (nombre del perfil) y abajo (texto y botones). Los botones laterales cubren el borde derecho."},
+{n:"Instagram feed vertical",w:1080,h:1350,safe:{t:6,b:6,l:6,r:6},tip:"4:5. Es el formato de publicación que más espacio ocupa en el feed."},
+{n:"Cuadrado 1:1",w:1080,h:1080,safe:{t:6,b:6,l:6,r:6},tip:"Funciona en cualquier red y en carruseles."},
+{n:"YouTube 1080p",w:1920,h:1080,safe:{t:5,b:10,l:5,r:5},tip:"16:9 horizontal. Deja libre el borde inferior para los controles del reproductor."},
+{n:"YouTube 4K",w:3840,h:2160,safe:{t:5,b:10,l:5,r:5},tip:"16:9. Sube en 4K aunque tu público vea 1080p: YouTube lo comprime con mejor calidad."},
+{n:"Miniatura de YouTube",w:1280,h:720,safe:{t:6,b:14,l:6,r:12},tip:"La hora del video tapa la esquina inferior derecha. No pongas texto ahí."},
+{n:"Facebook / LinkedIn horizontal",w:1920,h:1080,safe:{t:5,b:8,l:5,r:5},tip:"16:9. En LinkedIn y Facebook muchos ven el video sin sonido: usa subtítulos."},
+{n:"Historia 9:16 (Instagram/Facebook)",w:1080,h:1920,safe:{t:13,b:18,l:5,r:5},tip:"Deja libres los bordes superior e inferior por la interfaz de la historia."}];
+let cur=0;
+function draw(){const f=F[cur];$("#fm").innerHTML=F.map((x,i)=>`<button type="button" class="${i===cur?"on":""}" data-i="${i}">${esc(x.n)}</button>`).join("");$$("#fm button").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()});
+const maxH=360,hh=Math.min(maxH,320*(f.h/f.w)>maxH?maxH:320*(f.h/f.w)),ww=hh*f.w/f.h,s=f.safe,st=$("#stage");st.style.width=ww+"px";st.style.height=hh+"px";
+st.innerHTML=`<div style="position:absolute;left:${s.l}%;right:${s.r}%;top:${s.t}%;bottom:${s.b}%;border:2px dashed var(--acc2);border-radius:6px"></div><div class="mono" style="position:absolute;left:0;right:0;top:${s.t/2-2}%;text-align:center;font-size:10px;color:var(--mute)">zona de interfaz</div><div class="mono" style="position:absolute;left:0;right:0;bottom:${s.b/2-2}%;text-align:center;font-size:10px;color:var(--mute)">zona de interfaz</div><div style="position:absolute;inset:0;display:grid;place-items:center;font:700 13px var(--display);color:var(--acc2)">ZONA SEGURA</div>`;
+const g=(a,b)=>b?g(b,a%b):a,d=g(f.w,f.h);$("#res").textContent=f.w+"×"+f.h;$("#ar").textContent=(f.w/d)+":"+(f.h/d);
+$("#info").innerHTML=esc(f.tip)+"<br><br><b>Para exportar:</b> MP4 con H.264, audio AAC, 30 fps o los mismos de tu rodaje. Las plataformas cambian sus reglas: confirma duración y peso máximos en su ayuda oficial.";
+cropT()}
+function cropT(){const W=+$("#sw").value,H=+$("#sh").value;$("#crop").innerHTML="<tr><th>Formato</th><th>Salida</th><th class='num'>Recorte de tu video</th><th class='num'>Escala</th></tr>"+F.filter((x,i)=>F.findIndex(y=>y.w===x.w&&y.h===x.h)===i).map(f=>{const r=f.w/f.h;let cw=W,ch=W/r;if(ch>H){ch=H;cw=H*r}const sc=f.w/cw;return `<tr><td>${esc(f.n)}</td><td class="mono">${f.w}×${f.h}</td><td class="num mono">${Math.round(cw)}×${Math.round(ch)}</td><td class="num mono">${(sc*100).toFixed(0)} %</td></tr>`}).join("")}
+["#sw","#sh"].forEach(s=>$(s).addEventListener("input",cropT));draw();window.RS={F};
+</script>

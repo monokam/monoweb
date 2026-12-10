@@ -1,0 +1,62 @@
+---
+slug: contrato
+title: Contrato de servicios audiovisuales
+desc: Genera un contrato claro para tu producción: alcance, pagos, revisiones, derechos de uso y cancelación. También autorización de uso de imagen. Imprímelo o guárdalo como PDF.
+cat: Negocio
+order: 10
+---
+<div class="cols">
+<section class="card noprint">
+  <div class="chips" id="kind"><button type="button" class="on" data-k="c">Contrato de servicios</button><button type="button" data-k="i">Autorización de imagen</button></div>
+  <div id="fC">
+  <div class="grid2" style="margin-top:14px">
+    <div><label class="f">Prestador (tú o tu empresa)</label><input type="text" id="pn" data-save="pn"></div>
+    <div><label class="f">Cédula / RUC</label><input type="text" id="pid" data-save="pid"></div>
+    <div><label class="f">Cliente</label><input type="text" id="cn" data-save="cn"></div>
+    <div><label class="f">Cédula / RUC del cliente</label><input type="text" id="cid" data-save="cid"></div>
+    <div><label class="f">Ciudad</label><input type="text" id="city" data-save="city" value="Quito"></div>
+    <div><label class="f">País (ley aplicable)</label><input type="text" id="ctry" data-save="ctry" value="Ecuador"></div>
+  </div>
+  <label class="f" style="margin-top:12px">Qué se va a entregar (alcance)</label><textarea id="scope" data-save="scope" placeholder="1 video corporativo de 60 s en 4K, 2 versiones verticales de 15 s…"></textarea>
+  <div class="grid3" style="margin-top:12px">
+    <div><label class="f">Precio total (USD)</label><input type="number" id="price" data-save="price" value="1000" min="0"></div>
+    <div><label class="f">Anticipo (%)</label><input type="number" id="adv" data-save="adv" value="50" min="0" max="100"></div>
+    <div><label class="f">Fecha de entrega</label><input type="date" id="due" data-save="due"></div>
+    <div><label class="f">Rondas de revisión</label><input type="number" id="rev" data-save="rev" value="2" min="0"></div>
+    <div><label class="f">Cargo por cancelar (%)</label><input type="number" id="canc" data-save="canc" value="30" min="0" max="100"></div>
+    <div><label class="f">Derechos de uso</label><select id="rights" data-save="rights"><option value="lic">Licencia de uso por el cliente (yo conservo la autoría)</option><option value="ces">Cesión total al pagar el 100 %</option></select></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="port" data-save="port" checked> Puedo mostrar el trabajo en mi portafolio</label>
+  <label class="chk"><input type="checkbox" id="conf" data-save="conf" checked> Incluir confidencialidad</label>
+  </div>
+  <div id="fI" hidden><div class="grid2" style="margin-top:14px">
+    <div><label class="f">Nombre de la persona</label><input type="text" id="in" data-save="in"></div><div><label class="f">Cédula</label><input type="text" id="iid" data-save="iid"></div>
+    <div><label class="f">Productor / marca</label><input type="text" id="ip" data-save="ip"></div><div><label class="f">Proyecto</label><input type="text" id="ipr" data-save="ipr"></div>
+    <div><label class="f">Medios de uso</label><input type="text" id="imed" data-save="imed" value="redes sociales, sitio web y publicidad digital"></div><div><label class="f">Plazo (años)</label><input type="number" id="iyrs" data-save="iyrs" value="2" min="1"></div></div></div>
+  <p class="note">Esta es una plantilla informativa, no asesoría legal. Revísala con un abogado antes de firmarla, sobre todo en proyectos grandes.</p>
+</section>
+<aside class="card noprint" style="position:sticky;top:12px"><div class="label">Listo</div><p class="note" style="margin-top:0">El documento se arma a la derecha. Cuando esté bien, imprímelo o guárdalo como PDF.</p><div class="actions"><button class="btn primary" id="print" type="button">Imprimir / guardar PDF</button></div></aside>
+</div>
+<section class="doc" id="doc"></section>
+<script>
+let kind="c";const V=id=>$("#"+id).value,m=n=>money(n);
+function fd(s){return s?new Date(s+"T12:00:00").toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"}):"la fecha acordada"}
+function build(){const hoy=new Date().toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"});
+if(kind==="i"){return `<h2 style="margin-top:0;text-align:center">AUTORIZACIÓN DE USO DE IMAGEN Y VOZ</h2><p>Yo, <b>${esc(V("in")||"__________")}</b>, con cédula <b>${esc(V("iid")||"__________")}</b>, autorizo a <b>${esc(V("ip")||"__________")}</b> a registrar mi imagen y voz durante el proyecto <b>${esc(V("ipr")||"__________")}</b> y a utilizar ese material en ${esc(V("imed"))}, por un plazo de ${esc(V("iyrs"))} ${+V("iyrs")===1?"año":"años"} contados desde la fecha de esta autorización.</p><p>Entiendo que esta autorización es gratuita, que no se usará mi imagen de forma que afecte mi honra o dignidad, y que puedo solicitar por escrito el retiro del material publicado en medios propios del productor, sin afectar usos ya realizados.</p><p style="margin-top:50px">Fecha: ${hoy}</p><div style="display:flex;gap:40px;margin-top:60px"><div style="flex:1;border-top:1px solid #111;padding-top:6px">${esc(V("in")||"Firma")}<br><small>C.I. ${esc(V("iid"))}</small></div><div style="flex:1;border-top:1px solid #111;padding-top:6px">${esc(V("ip")||"Productor")}</div></div>`}
+const p=+V("price")||0,a=p*(+V("adv")||0)/100,rev=+V("rev")||0;let n=0;const c=(t,b)=>`<h3>${++n}. ${t}</h3><p>${b}</p>`;
+return `<h2 style="margin-top:0;text-align:center">CONTRATO DE PRESTACIÓN DE SERVICIOS AUDIOVISUALES</h2><p>En ${esc(V("city"))}, a ${hoy}, entre <b>${esc(V("pn")||"__________")}</b>, con identificación ${esc(V("pid")||"__________")} (en adelante, el <b>PRESTADOR</b>), y <b>${esc(V("cn")||"__________")}</b>, con identificación ${esc(V("cid")||"__________")} (en adelante, el <b>CLIENTE</b>), acuerdan lo siguiente:</p>`
++c("Objeto y alcance",`El PRESTADOR realizará para el CLIENTE el siguiente trabajo: ${esc(V("scope")||"__________").replace(/\n/g,"<br>")}. Todo lo que no esté descrito aquí se cotizará por separado.`)
++c("Precio y forma de pago",`El precio total es de <b>${m(p)}</b>. El CLIENTE pagará un anticipo de <b>${m(a)}</b> (${esc(V("adv"))} %) para reservar la fecha y el saldo de <b>${m(p-a)}</b> antes de recibir los archivos finales.`)
++c("Plazo de entrega",`El PRESTADOR entregará el trabajo final el ${fd(V("due"))}, siempre que el CLIENTE entregue a tiempo los materiales, accesos y aprobaciones necesarios. Los retrasos del CLIENTE mueven la fecha de entrega en la misma medida.`)
++c("Revisiones",`El precio incluye <b>${rev}</b> ${rev===1?"ronda":"rondas"} de revisión sobre el material ya aprobado en guion o propuesta. Cada ronda adicional o cambio de alcance se cotizará aparte.`)
++c("Derechos de uso",V("rights")==="ces"?`Una vez recibido el pago total, el PRESTADOR cede al CLIENTE los derechos patrimoniales sobre el producto final entregado. El PRESTADOR conserva los derechos sobre el material en bruto y sus herramientas.`:`El PRESTADOR conserva la autoría. Una vez pagado el total, concede al CLIENTE una licencia de uso del producto final para sus fines comerciales, en los medios acordados.`)
++(V("port")?"":"")+c("Portafolio",$("#port").checked?"El PRESTADOR podrá mostrar el trabajo realizado en su portafolio y redes profesionales, salvo la información confidencial.":"El PRESTADOR no publicará el trabajo sin autorización escrita del CLIENTE.")
++($("#conf").checked?c("Confidencialidad","Ambas partes guardarán reserva sobre la información no pública a la que accedan por este trabajo."):"")
++c("Cancelación",`Si el CLIENTE cancela después de reservada la fecha, el anticipo no es reembolsable y se cobrará hasta un <b>${esc(V("canc"))} %</b> del precio total, o el trabajo ya realizado si fuera mayor. Si el PRESTADOR no puede cumplir por causa propia, devolverá lo recibido.`)
++c("Fuerza mayor","Ninguna parte será responsable por incumplimientos causados por hechos fuera de su control (enfermedad, clima extremo, cortes de servicios, decisiones de autoridad). Las fechas se reprogramarán de común acuerdo.")
++c("Ley aplicable",`Este contrato se rige por las leyes de ${esc(V("ctry"))}. Las partes intentarán resolver cualquier diferencia de forma amistosa antes de acudir a otras vías.`)
++`<div style="display:flex;gap:40px;margin-top:70px"><div style="flex:1;border-top:1px solid #111;padding-top:6px">${esc(V("pn")||"PRESTADOR")}</div><div style="flex:1;border-top:1px solid #111;padding-top:6px">${esc(V("cn")||"CLIENTE")}</div></div>`}
+function draw(){$("#doc").innerHTML=build();$("#fC").hidden=kind!=="c";$("#fI").hidden=kind!=="i"}
+$$("#kind button").forEach(b=>b.onclick=()=>{kind=b.dataset.k;$$("#kind button").forEach(x=>x.classList.toggle("on",x===b));draw()});
+autosave();$$("input,select,textarea").forEach(e=>e.addEventListener("input",draw));$("#print").onclick=()=>window.print();draw();window.CON={build,setKind:k=>{kind=k;draw()}};
+</script>

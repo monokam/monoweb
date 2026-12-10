@@ -1,0 +1,52 @@
+---
+slug: callsheet
+title: Hoja de llamado
+desc: La hoja que le mandas a todo el equipo: horarios, locación, contactos y plan del día. Llénala una vez, imprímela o compártela como PDF.
+cat: Preproducción
+order: 7
+---
+<div class="cols">
+<section class="card noprint">
+  <div class="grid2">
+    <div><label class="f">Proyecto</label><input type="text" data-save="proj" id="proj" placeholder="Spot institucional"></div>
+    <div><label class="f">Cliente</label><input type="text" data-save="cli" id="cli"></div>
+    <div><label class="f">Fecha de rodaje</label><input type="date" data-save="date" id="date"></div>
+    <div><label class="f">Hora de llamado general</label><input type="time" data-save="call" id="call" value="07:00"></div>
+    <div><label class="f">Locación</label><input type="text" data-save="loc" id="loc" placeholder="Nombre del lugar"></div>
+    <div><label class="f">Dirección o enlace de mapa</label><input type="text" data-save="addr" id="addr"></div>
+    <div><label class="f">Productor(a)</label><input type="text" data-save="prod" id="prod"></div>
+    <div><label class="f">Teléfono del productor</label><input type="tel" data-save="tel" id="tel"></div>
+    <div><label class="f">Salida del sol / puesta</label><input type="text" data-save="sun" id="sun" placeholder="06:02 / 18:10"></div>
+    <div><label class="f">Clima previsto</label><input type="text" data-save="wx" id="wx" placeholder="Nublado, 18 °C"></div>
+  </div>
+  <div class="label" style="margin-top:18px">Equipo y llamados</div>
+  <div style="overflow-x:auto"><table id="crewT" style="min-width:520px"><thead><tr><th>Rol</th><th>Nombre</th><th>Teléfono</th><th style="width:90px">Llamado</th><th style="width:34px"></th></tr></thead><tbody></tbody></table></div>
+  <div class="actions"><button class="btn sm" id="addC" type="button">+ Persona</button></div>
+  <div class="label" style="margin-top:18px">Plan del día</div>
+  <div style="overflow-x:auto"><table id="schT" style="min-width:520px"><thead><tr><th style="width:90px">Hora</th><th>Actividad</th><th>Lugar</th><th style="width:34px"></th></tr></thead><tbody></tbody></table></div>
+  <div class="actions"><button class="btn sm" id="addS" type="button">+ Actividad</button></div>
+  <label class="f" style="margin-top:16px">Notas (vestuario, comida, permisos, estacionamiento)</label><textarea id="notes" data-save="notes"></textarea>
+  <label class="f" style="margin-top:10px">Contacto de emergencia / hospital cercano</label><input type="text" data-save="emg" id="emg">
+</section>
+<aside class="card noprint" style="position:sticky;top:12px"><div class="label">Listo</div><p class="note" style="margin-top:0">La hoja se arma sola a la derecha mientras llenas. Imprímela o guárdala como PDF para enviarla por WhatsApp.</p><div class="actions"><button class="btn primary" id="print" type="button">Imprimir / guardar PDF</button><button class="btn" id="copy" type="button">Copiar como texto</button></div><p class="note" id="msg"></p></aside>
+</div>
+<section class="doc" id="doc"></section>
+<style>#crewT td:first-child{min-width:140px}#crewT td:nth-child(2){min-width:140px}#schT td:nth-child(2){min-width:180px}</style>
+<script>
+let crew=store.get("crew",[{r:"Director(a)",n:"",t:"",h:"07:00"},{r:"Camarógrafo(a)",n:"",t:"",h:"07:00"},{r:"Sonidista",n:"",t:"",h:"07:30"}]),sch=store.get("sch",[{h:"07:00",a:"Llegada y armado",p:""},{h:"09:00",a:"Rodaje",p:""},{h:"13:00",a:"Almuerzo",p:""}]);
+autosave();
+const inp=(arr,key,i,k,ph="",type="text")=>`<input type="${type}" data-a="${arr}" data-i="${i}" data-k="${k}" value="${esc((key||{})[k])}" placeholder="${ph}">`;
+function tables(){$("#crewT tbody").innerHTML=crew.map((c,i)=>`<tr><td>${inp("c",c,i,"r")}</td><td>${inp("c",c,i,"n")}</td><td>${inp("c",c,i,"t","","tel")}</td><td>${inp("c",c,i,"h","","time")}</td><td><button class="x" data-d="c${i}" type="button">×</button></td></tr>`).join("");
+$("#schT tbody").innerHTML=sch.map((c,i)=>`<tr><td>${inp("s",c,i,"h","","time")}</td><td>${inp("s",c,i,"a")}</td><td>${inp("s",c,i,"p")}</td><td><button class="x" data-d="s${i}" type="button">×</button></td></tr>`).join("");
+$$("#crewT input,#schT input").forEach(e=>e.oninput=()=>{(e.dataset.a==="c"?crew:sch)[+e.dataset.i][e.dataset.k]=e.value;store.set("crew",crew);store.set("sch",sch);doc()});
+$$("[data-d]").forEach(b=>b.onclick=()=>{const t=b.dataset.d[0],i=+b.dataset.d.slice(1);(t==="c"?crew:sch).splice(i,1);store.set("crew",crew);store.set("sch",sch);tables();doc()})}
+const V=id=>$("#"+id).value;
+function doc(){const d=V("date")?new Date(V("date")+"T12:00:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"—";
+$("#doc").innerHTML=`<h2 style="margin-top:0;font-size:22px">HOJA DE LLAMADO${V("proj")?" · "+esc(V("proj")):""}</h2><table><tr><td><b>Fecha</b><br>${esc(d)}</td><td><b>Llamado general</b><br>${esc(V("call"))}</td><td><b>Cliente</b><br>${esc(V("cli")||"—")}</td></tr><tr><td><b>Locación</b><br>${esc(V("loc")||"—")}<br><small>${esc(V("addr"))}</small></td><td><b>Sol</b><br>${esc(V("sun")||"—")}</td><td><b>Clima</b><br>${esc(V("wx")||"—")}</td></tr><tr><td colspan="3"><b>Producción</b>: ${esc(V("prod")||"—")} · ${esc(V("tel"))}${V("emg")?"<br><b>Emergencias</b>: "+esc(V("emg")):""}</td></tr></table>
+<h3>Plan del día</h3><table><thead><tr><th>Hora</th><th>Actividad</th><th>Lugar</th></tr></thead><tbody>${[...sch].sort((a,b)=>a.h.localeCompare(b.h)).filter(x=>x.a).map(x=>`<tr><td>${esc(x.h)}</td><td>${esc(x.a)}</td><td>${esc(x.p)}</td></tr>`).join("")}</tbody></table>
+<h3>Equipo</h3><table><thead><tr><th>Rol</th><th>Nombre</th><th>Teléfono</th><th>Llamado</th></tr></thead><tbody>${crew.filter(x=>x.r||x.n).map(x=>`<tr><td>${esc(x.r)}</td><td>${esc(x.n)}</td><td>${esc(x.t)}</td><td>${esc(x.h)}</td></tr>`).join("")}</tbody></table>${V("notes")?`<h3>Notas</h3><p>${esc(V("notes")).replace(/\n/g,"<br>")}</p>`:""}`}
+$("#addC").onclick=()=>{crew.push({r:"",n:"",t:"",h:V("call")});store.set("crew",crew);tables();doc()};$("#addS").onclick=()=>{sch.push({h:"",a:"",p:""});store.set("sch",sch);tables();doc()};
+$$("[data-save]").forEach(e=>e.addEventListener("input",doc));$("#print").onclick=()=>window.print();
+$("#copy").onclick=async()=>{const t=$("#doc").innerText;$("#msg").textContent=(await copyText(t))?"Copiado. Pégalo en WhatsApp o correo.":"No pude copiar; usa Imprimir."};
+tables();doc();window.CS={doc};
+</script>

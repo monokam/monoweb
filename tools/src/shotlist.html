@@ -1,0 +1,30 @@
+---
+slug: shotlist
+title: Lista de tomas
+desc: Planea cada plano antes de rodar: escena, tipo de plano, movimiento, lente y notas. Marca lo que ya grabaste y exporta a CSV o PDF.
+cat: Preproducción
+order: 8
+---
+<section class="card noprint">
+  <div class="row wrap between"><div class="kpis" style="min-width:240px;flex:1"><div class="kpi"><b id="done">0 / 0</b><span>tomas grabadas</span></div><div class="kpi"><b id="pc">0%</b><span>avance</span></div></div>
+  <div class="actions" style="margin:0"><button class="btn sm" id="add" type="button">+ Toma</button><button class="btn sm" id="tpl" type="button">Plantilla de entrevista</button><button class="btn sm" id="csv" type="button">CSV</button><button class="btn sm" id="print" type="button">Imprimir</button></div></div>
+  <div class="chips" style="margin-top:12px" id="flt"><button type="button" class="on" data-f="all">Todas</button><button type="button" data-f="pend">Pendientes</button><button type="button" data-f="done">Grabadas</button></div>
+</section>
+<section class="card" style="padding:12px"><div style="overflow-x:auto"><table id="tb" style="min-width:760px"></table></div></section>
+<script>
+const PL=["Plano general","Plano entero","Plano medio","Plano medio corto","Primer plano","Plano detalle","Cenital","Contrapicado","Over the shoulder","Plano secuencia"],MV=["Fijo","Paneo","Tilt","Travelling","Gimbal","Slider","Cámara en mano","Dron","Zoom"];
+let L=store.get("L",[{id:uid(),sc:"1",pl:"Plano general",mv:"Fijo",len:"24 mm",d:"Establecer el lugar",ok:false}]),flt="all";
+const sel=(a,i,k,opts)=>`<select data-i="${i}" data-k="${k}">${opts.map(o=>`<option ${o===a[i][k]?"selected":""}>${o}</option>`).join("")}</select>`;
+function draw(){store.set("L",L);const vis=L.map((r,i)=>[r,i]).filter(([r])=>flt==="all"||(flt==="done")===r.ok);
+$("#tb").innerHTML=`<thead><tr><th style="width:36px">✓</th><th style="width:34px">#</th><th style="width:60px">Esc.</th><th style="width:150px">Plano</th><th style="width:130px">Movimiento</th><th style="width:84px">Lente</th><th>Descripción / notas</th><th style="width:96px"></th></tr></thead><tbody>${vis.map(([r,i])=>`<tr style="${r.ok?"opacity:.55":""}"><td><input type="checkbox" data-i="${i}" data-k="ok" ${r.ok?"checked":""}></td><td class="mono">${i+1}</td><td><input type="text" data-i="${i}" data-k="sc" value="${esc(r.sc)}"></td><td>${sel(L,i,"pl",PL)}</td><td>${sel(L,i,"mv",MV)}</td><td><input type="text" data-i="${i}" data-k="len" value="${esc(r.len)}"></td><td><input type="text" data-i="${i}" data-k="d" value="${esc(r.d)}"></td><td style="white-space:nowrap"><button class="x" data-up="${i}" type="button" aria-label="Subir">↑</button><button class="x" data-dn="${i}" type="button" aria-label="Bajar">↓</button><button class="x" data-rm="${i}" type="button" aria-label="Quitar">×</button></td></tr>`).join("")}</tbody>`;
+$$("#tb [data-k]").forEach(e=>e.oninput=e.onchange=()=>{L[+e.dataset.i][e.dataset.k]=e.type==="checkbox"?e.checked:e.value;store.set("L",L);if(e.type==="checkbox")draw();else stats()});
+$$("#tb [data-rm]").forEach(b=>b.onclick=()=>{L.splice(+b.dataset.rm,1);draw()});
+$$("#tb [data-up]").forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];draw()}});
+$$("#tb [data-dn]").forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;if(i<L.length-1){[L[i+1],L[i]]=[L[i],L[i+1]];draw()}});stats()}
+function stats(){const d=L.filter(r=>r.ok).length;$("#done").textContent=d+" / "+L.length;$("#pc").textContent=(L.length?Math.round(d/L.length*100):0)+"%"}
+$("#add").onclick=()=>{const l=L[L.length-1];L.push({id:uid(),sc:l?l.sc:"1",pl:"Plano medio",mv:"Fijo",len:l?l.len:"35 mm",d:"",ok:false});draw()};
+$("#tpl").onclick=()=>{L=[["Plano general del lugar","Plano general","Fijo","24 mm"],["Entrevistado, plano medio","Plano medio","Fijo","50 mm"],["Entrevistado, primer plano","Primer plano","Fijo","85 mm"],["Manos / detalle","Plano detalle","Slider","85 mm"],["Contraplano del entrevistador","Over the shoulder","Fijo","35 mm"],["Cortes y recursos (B-roll)","Plano detalle","Gimbal","35 mm"]].map(r=>({id:uid(),sc:"1",pl:r[1],mv:r[2],len:r[3],d:r[0],ok:false}));draw()};
+$$("#flt button").forEach(b=>b.onclick=()=>{flt=b.dataset.f;$$("#flt button").forEach(x=>x.classList.toggle("on",x===b));draw()});
+$("#csv").onclick=()=>download("lista-de-tomas.csv",["numero,escena,plano,movimiento,lente,descripcion,grabada",...L.map((r,i)=>[i+1,r.sc,r.pl,r.mv,r.len,r.d,r.ok?"si":"no"].map(csvEsc).join(","))].join("\n"),"text/csv");
+$("#print").onclick=()=>window.print();draw();window.SL={get:()=>L};
+</script>

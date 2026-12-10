@@ -1,0 +1,42 @@
+---
+slug: optica
+title: Calculadoras de cámara y lente
+desc: Profundidad de campo, hiperfocal, ángulo de visión, filtros ND, regla de 500 para estrellas y conversor de timecode. Todo lo que se calcula en el rodaje.
+cat: Rodaje
+order: 12
+---
+<section class="card">
+  <div class="label">Profundidad de campo e hiperfocal</div>
+  <div class="grid3">
+    <div><label class="f">Sensor</label><select id="sen"><option value="0.029|36">Full frame</option><option value="0.019|23.5" selected>APS-C (Sony/Nikon/Fuji)</option><option value="0.0186|22.2">APS-C (Canon)</option><option value="0.015|17.3">Micro 4/3</option><option value="0.0215|24.9">Super 35</option></select></div>
+    <div><label class="f">Distancia focal (mm)</label><input type="number" id="f" value="35" min="4" step="1"></div>
+    <div><label class="f">Apertura (f/)</label><input type="number" id="n" value="2.8" min="1" step="0.1"></div>
+    <div><label class="f">Distancia al sujeto (m)</label><input type="number" id="d" value="3" min="0.1" step="0.1"></div>
+  </div>
+  <div class="kpis" style="margin-top:12px"><div class="kpi big"><b id="hyp">—</b><span>distancia hiperfocal</span></div><div class="kpi"><b id="near">—</b><span>enfoque desde</span></div><div class="kpi"><b id="far">—</b><span>enfoque hasta</span></div><div class="kpi"><b id="dof">—</b><span>zona nítida</span></div><div class="kpi"><b id="fov">—</b><span>ángulo horizontal</span></div><div class="kpi"><b id="eq">—</b><span>equivale en full frame</span></div></div>
+</section>
+<div class="grid2">
+<section class="card"><div class="label">Obturador y filtros ND</div>
+  <div class="grid2"><div><label class="f">Cuadros por segundo</label><select id="fps2"><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option><option>120</option></select></div><div><label class="f">Filtro ND (pasos de luz)</label><select id="nd"><option value="0">Sin filtro</option><option value="1">ND2 · 1 paso</option><option value="2">ND4 · 2 pasos</option><option value="3">ND8 · 3 pasos</option><option value="4">ND16 · 4 pasos</option><option value="6">ND64 · 6 pasos</option><option value="10">ND1000 · 10 pasos</option></select></div></div>
+  <div class="kpis" style="margin-top:12px"><div class="kpi big"><b id="shu">—</b><span>obturador a 180°</span></div><div class="kpi"><b id="ndf">—</b><span>factor del filtro</span></div></div>
+  <p class="note">Con un filtro de N pasos puedes abrir la apertura N pasos o bajar el obturador N pasos con la misma exposición.</p></section>
+<section class="card"><div class="label">Regla de 500 (estrellas sin estela)</div>
+  <div class="grid2"><div><label class="f">Distancia focal equivalente (mm)</label><input type="number" id="sf" value="24" min="8"></div><div><label class="f">Factor de recorte</label><select id="crop"><option value="1">Full frame (1.0)</option><option value="1.5" selected>APS-C (1.5)</option><option value="2">Micro 4/3 (2.0)</option></select></div></div>
+  <div class="kpis" style="margin-top:12px"><div class="kpi big"><b id="s500">—</b><span>tiempo máximo de exposición</span></div></div><p class="note">Es una guía. Para fotos muy nítidas en sensores de alta resolución usa la regla de 300.</p></section>
+</div>
+<section class="card"><div class="label">Timecode ↔ cuadros</div>
+  <div class="grid3"><div><label class="f">Cuadros por segundo</label><select id="tfps"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select></div><div><label class="f">Timecode (hh:mm:ss:ff)</label><input type="text" id="tc" value="00:01:00:00"></div><div><label class="f">Cuadros totales</label><input type="number" id="fr" value="1800" min="0"></div></div>
+  <div class="kpis" style="margin-top:12px"><div class="kpi"><b id="tcS">—</b><span>segundos</span></div><div class="kpi"><b id="tcF">—</b><span>cuadros</span></div><div class="kpi"><b id="frT">—</b><span>timecode de esos cuadros</span></div></div></section>
+<script>
+const $v=id=>+$("#"+id).value;
+function ofc(){const[c,w]=$("#sen").value.split("|").map(Number),f=$v("f"),N=$v("n"),s=$v("d")*1000,H=f*f/(N*c)+f,Dn=s*(H-f)/(H+s-2*f),Df=s>=H?Infinity:s*(H-f)/(H-s);
+const m=x=>x===Infinity?"∞":(x/1000>=10?(x/1000).toFixed(1):(x/1000).toFixed(2))+" m",ang=2*Math.atan(w/(2*f))*180/Math.PI,crop=36/w;
+$("#hyp").textContent=m(H);$("#near").textContent=m(Dn);$("#far").textContent=m(Df);$("#dof").textContent=Df===Infinity?"hasta el infinito":((Df-Dn)/1000<1?Math.round(Df-Dn)/10+" cm":((Df-Dn)/1000).toFixed(2)+" m");
+$("#fov").textContent=ang.toFixed(0)+"°";$("#eq").textContent=Math.round(f*crop)+" mm f/"+(N*crop).toFixed(1);window.OPT={H,Dn,Df,ang,crop}}
+function nd(){const fps=$v("fps2"),st=$v("nd");$("#shu").textContent="1/"+(2*fps);$("#ndf").textContent="÷"+Math.pow(2,st)+" ("+st+" pasos)"}
+function s500(){const t=500/($v("sf")*$v("crop"));$("#s500").textContent=t.toFixed(1)+" s"}
+function tcf(){const fps=$v("tfps"),m=$("#tc").value.match(/^(\d+):(\d+):(\d+)[:;](\d+)$/);if(m){const fr=((+m[1]*3600+ +m[2]*60+ +m[3])*fps)+ +m[4];$("#tcF").textContent=fr;$("#tcS").textContent=(fr/fps).toFixed(2)}else{$("#tcF").textContent="—";$("#tcS").textContent="—"}
+const n=$v("fr"),s=Math.floor(n/fps);$("#frT").textContent=p2(Math.floor(s/3600))+":"+p2(Math.floor(s%3600/60))+":"+p2(s%60)+":"+p2(n%fps)}
+["sen","f","n","d"].forEach(i=>$("#"+i).addEventListener("input",ofc));["fps2","nd"].forEach(i=>$("#"+i).addEventListener("input",nd));["sf","crop"].forEach(i=>$("#"+i).addEventListener("input",s500));["tfps","tc","fr"].forEach(i=>$("#"+i).addEventListener("input",tcf));
+ofc();nd();s500();tcf();
+</script>

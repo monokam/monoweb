@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contrato de servicios audiovisuales · MONOKAM</title>
+<meta name="description" content="Genera un contrato claro para tu producción: alcance, pagos, revisiones, derechos de uso y cancelación. También autorización de uso de imagen. Imprímelo o guárdalo como PDF.">
+<link rel="canonical" href="https://monokam.com/herramientas/contrato/">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#000;--ink:#f5f5f7;--mute:#86868b;--faint:#58585d;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--line:rgba(255,255,255,.10);--acc:#d96a1d;--acc2:#f08a3e;--on-acc:#0a0a0a;--ok:#30d158;--warn:#ffb340;--err:#ff6961;--display:'Poppins',-apple-system,sans-serif;--body:'Plus Jakarta Sans',-apple-system,sans-serif;--mono:'DM Mono',ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:#000}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased;background:radial-gradient(900px 520px at 50% -140px,rgba(217,106,29,.20),transparent 70%),#000}
+.top{max-width:980px;margin:0 auto;padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.brand{font:800 15px var(--display);letter-spacing:.2px;color:var(--ink);text-decoration:none}
+.brand small{font:500 11px var(--mono);color:var(--mute);margin-left:6px;letter-spacing:.8px}
+.top a.nav{font:500 12px var(--mono);letter-spacing:.8px;color:var(--mute);text-decoration:none}.top a.nav:hover{color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:18px 20px 70px;display:grid;gap:14px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:1.6px;color:var(--acc2);text-transform:uppercase}
+h1{font:800 clamp(32px,6vw,48px)/1.06 var(--display);letter-spacing:-.03em;margin:8px 0 10px}
+h2{font:700 20px/1.2 var(--display);letter-spacing:-.02em;margin:0 0 4px}
+.lead{font-size:17px;color:var(--mute);max-width:640px;margin:0}
+.label{font:500 11.5px var(--mono);letter-spacing:1.2px;color:var(--mute);text-transform:uppercase;margin-bottom:8px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hero{padding:34px 22px 8px}
+.btn{font:600 14.5px var(--body);color:var(--ink);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:10px 18px;min-height:42px;cursor:pointer;transition:transform .12s,background .15s,opacity .15s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:rgba(255,255,255,.14)}.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,var(--acc2),var(--acc));color:var(--on-acc);border-color:transparent;font-weight:700}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:13px}.btn.ghost{background:transparent}.btn.danger{color:var(--err)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row{display:flex;gap:12px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}
+label.f{display:block;font-size:12.5px;color:var(--mute);margin:0 0 5px}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],input[type=tel],select,textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:42px}
+textarea{min-height:90px;resize:vertical;line-height:1.45}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.chk{display:flex;gap:10px;align-items:center;font-size:14.5px;cursor:pointer;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:500 11px var(--mono);letter-spacing:1px;color:var(--mute);text-align:left;padding:6px;text-transform:uppercase}
+td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:middle}
+td input,td select{min-height:36px;padding:6px 9px;font-size:14px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;background:var(--glass2);border-radius:999px;padding:5px 12px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:500 13px var(--body);color:var(--mute);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.chips button.on,.chips button:hover{color:var(--ink);border-color:var(--acc)}.chips button.on{background:rgba(217,106,29,.18)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--glass2);border-radius:16px;padding:12px 14px}.kpi b{display:block;font:700 22px var(--display);letter-spacing:-.02em}.kpi span{font-size:12px;color:var(--mute)}
+.kpi.big b{font-size:30px;color:var(--acc2)}
+.mono{font-family:var(--mono)}.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:18px;padding:4px 8px;border-radius:8px}.x:hover{color:var(--err);background:var(--glass)}
+footer{max-width:980px;margin:0 auto;padding:0 20px 40px;color:var(--faint);font-size:12.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--mute)}
+.doc{background:#fff;color:#111;border-radius:14px;padding:34px 38px;font:14px/1.55 'Plus Jakarta Sans',sans-serif}
+.doc h2,.doc h3{color:#111;font-family:'Poppins',sans-serif;margin:16px 0 6px}.doc table{font-size:13.5px}.doc td,.doc th{border-color:#ddd;color:#111}.doc th{color:#666}
+@media print{body{background:#fff!important;color:#000}.top,footer,.noprint,.hero{display:none!important}main{padding:0;max-width:none}.card.noprint{display:none!important}.doc{border-radius:0;padding:0}.cols{display:block}}
+
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/herramientas/">MONOKAM<small>HERRAMIENTAS</small></a><a class="nav" href="/herramientas/">TODAS →</a></header>
+<main>
+<section class="hero noprint"><div class="eyebrow">Negocio</div><h1>Contrato de servicios audiovisuales</h1><p class="lead">Genera un contrato claro para tu producción: alcance, pagos, revisiones, derechos de uso y cancelación. También autorización de uso de imagen. Imprímelo o guárdalo como PDF.</p></section>
+<div class="cols">
+<section class="card noprint">
+  <div class="chips" id="kind"><button type="button" class="on" data-k="c">Contrato de servicios</button><button type="button" data-k="i">Autorización de imagen</button></div>
+  <div id="fC">
+  <div class="grid2" style="margin-top:14px">
+    <div><label class="f">Prestador (tú o tu empresa)</label><input type="text" id="pn" data-save="pn"></div>
+    <div><label class="f">Cédula / RUC</label><input type="text" id="pid" data-save="pid"></div>
+    <div><label class="f">Cliente</label><input type="text" id="cn" data-save="cn"></div>
+    <div><label class="f">Cédula / RUC del cliente</label><input type="text" id="cid" data-save="cid"></div>
+    <div><label class="f">Ciudad</label><input type="text" id="city" data-save="city" value="Quito"></div>
+    <div><label class="f">País (ley aplicable)</label><input type="text" id="ctry" data-save="ctry" value="Ecuador"></div>
+  </div>
+  <label class="f" style="margin-top:12px">Qué se va a entregar (alcance)</label><textarea id="scope" data-save="scope" placeholder="1 video corporativo de 60 s en 4K, 2 versiones verticales de 15 s…"></textarea>
+  <div class="grid3" style="margin-top:12px">
+    <div><label class="f">Precio total (USD)</label><input type="number" id="price" data-save="price" value="1000" min="0"></div>
+    <div><label class="f">Anticipo (%)</label><input type="number" id="adv" data-save="adv" value="50" min="0" max="100"></div>
+    <div><label class="f">Fecha de entrega</label><input type="date" id="due" data-save="due"></div>
+    <div><label class="f">Rondas de revisión</label><input type="number" id="rev" data-save="rev" value="2" min="0"></div>
+    <div><label class="f">Cargo por cancelar (%)</label><input type="number" id="canc" data-save="canc" value="30" min="0" max="100"></div>
+    <div><label class="f">Derechos de uso</label><select id="rights" data-save="rights"><option value="lic">Licencia de uso por el cliente (yo conservo la autoría)</option><option value="ces">Cesión total al pagar el 100 %</option></select></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="port" data-save="port" checked> Puedo mostrar el trabajo en mi portafolio</label>
+  <label class="chk"><input type="checkbox" id="conf" data-save="conf" checked> Incluir confidencialidad</label>
+  </div>
+  <div id="fI" hidden><div class="grid2" style="margin-top:14px">
+    <div><label class="f">Nombre de la persona</label><input type="text" id="in" data-save="in"></div><div><label class="f">Cédula</label><input type="text" id="iid" data-save="iid"></div>
+    <div><label class="f">Productor / marca</label><input type="text" id="ip" data-save="ip"></div><div><label class="f">Proyecto</label><input type="text" id="ipr" data-save="ipr"></div>
+    <div><label class="f">Medios de uso</label><input type="text" id="imed" data-save="imed" value="redes sociales, sitio web y publicidad digital"></div><div><label class="f">Plazo (años)</label><input type="number" id="iyrs" data-save="iyrs" value="2" min="1"></div></div></div>
+  <p class="note">Esta es una plantilla informativa, no asesoría legal. Revísala con un abogado antes de firmarla, sobre todo en proyectos grandes.</p>
+</section>
+<aside class="card noprint" style="position:sticky;top:12px"><div class="label">Listo</div><p class="note" style="margin-top:0">El documento se arma a la derecha. Cuando esté bien, imprímelo o guárdalo como PDF.</p><div class="actions"><button class="btn primary" id="print" type="button">Imprimir / guardar PDF</button></div></aside>
+</div>
+<section class="doc" id="doc"></section>
+</main>
+<footer class="noprint"><span>Gratis en beta · Tus datos se quedan en tu navegador, nada se sube.</span><span><a href="/herramientas/">Más herramientas de MONOKAM</a></span></footer>
+<script>
+"use strict";
+const SLUG="contrato";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem("mk."+SLUG+"."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("mk."+SLUG+"."+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const money=(n,cur="USD")=>new Intl.NumberFormat("es-EC",{style:"currency",currency:cur,minimumFractionDigits:2}).format(+n||0);
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:0};
+const fmtBytes=n=>{if(n<1024)return n+" B";const u=["KB","MB","GB","TB","PB"];let i=-1;do{n/=1024;i++}while(n>=1024&&i<4);return n.toFixed(n>=100?0:1)+" "+u[i]};
+const download=(name,text,type="text/plain")=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+const csvEsc=v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const uid=()=>Math.random().toString(36).slice(2,9);
+/* guardado automático de campos con data-save */
+function autosave(){$$("[data-save]").forEach(el=>{const k="f."+el.dataset.save,t=el.type==="checkbox"?"checked":"value";const v=store.get(k,null);if(v!==null)el[t]=v;el.addEventListener("input",()=>store.set(k,el[t]))})}
+
+let kind="c";const V=id=>$("#"+id).value,m=n=>money(n);
+function fd(s){return s?new Date(s+"T12:00:00").toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"}):"la fecha acordada"}
+function build(){const hoy=new Date().toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"});
+if(kind==="i"){return `<h2 style="margin-top:0;text-align:center">AUTORIZACIÓN DE USO DE IMAGEN Y VOZ</h2><p>Yo, <b>${esc(V("in")||"__________")}</b>, con cédula <b>${esc(V("iid")||"__________")}</b>, autorizo a <b>${esc(V("ip")||"__________")}</b> a registrar mi imagen y voz durante el proyecto <b>${esc(V("ipr")||"__________")}</b> y a utilizar ese material en ${esc(V("imed"))}, por un plazo de ${esc(V("iyrs"))} ${+V("iyrs")===1?"año":"años"} contados desde la fecha de esta autorización.</p><p>Entiendo que esta autorización es gratuita, que no se usará mi imagen de forma que afecte mi honra o dignidad, y que puedo solicitar por escrito el retiro del material publicado en medios propios del productor, sin afectar usos ya realizados.</p><p style="margin-top:50px">Fecha: ${hoy}</p><div style="display:flex;gap:40px;margin-top:60px"><div style="flex:1;border-top:1px solid #111;padding-top:6px">${esc(V("in")||"Firma")}<br><small>C.I. ${esc(V("iid"))}</small></div><div style="flex:1;border-top:1px solid #111;padding-top:6px">${esc(V("ip")||"Productor")}</div></div>`}
+const p=+V("price")||0,a=p*(+V("adv")||0)/100,rev=+V("rev")||0;let n=0;const c=(t,b)=>`<h3>${++n}. ${t}</h3><p>${b}</p>`;
+return `<h2 style="margin-top:0;text-align:center">CONTRATO DE PRESTACIÓN DE SERVICIOS AUDIOVISUALES</h2><p>En ${esc(V("city"))}, a ${hoy}, entre <b>${esc(V("pn")||"__________")}</b>, con identificación ${esc(V("pid")||"__________")} (en adelante, el <b>PRESTADOR</b>), y <b>${esc(V("cn")||"__________")}</b>, con identificación ${esc(V("cid")||"__________")} (en adelante, el <b>CLIENTE</b>), acuerdan lo siguiente:</p>`
++c("Objeto y alcance",`El PRESTADOR realizará para el CLIENTE el siguiente trabajo: ${esc(V("scope")||"__________").replace(/\n/g,"<br>")}. Todo lo que no esté descrito aquí se cotizará por separado.`)
++c("Precio y forma de pago",`El precio total es de <b>${m(p)}</b>. El CLIENTE pagará un anticipo de <b>${m(a)}</b> (${esc(V("adv"))} %) para reservar la fecha y el saldo de <b>${m(p-a)}</b> antes de recibir los archivos finales.`)
++c("Plazo de entrega",`El PRESTADOR entregará el trabajo final el ${fd(V("due"))}, siempre que el CLIENTE entregue a tiempo los materiales, accesos y aprobaciones necesarios. Los retrasos del CLIENTE mueven la fecha de entrega en la misma medida.`)
++c("Revisiones",`El precio incluye <b>${rev}</b> ${rev===1?"ronda":"rondas"} de revisión sobre el material ya aprobado en guion o propuesta. Cada ronda adicional o cambio de alcance se cotizará aparte.`)
++c("Derechos de uso",V("rights")==="ces"?`Una vez recibido el pago total, el PRESTADOR cede al CLIENTE los derechos patrimoniales sobre el producto final entregado. El PRESTADOR conserva los derechos sobre el material en bruto y sus herramientas.`:`El PRESTADOR conserva la autoría. Una vez pagado el total, concede al CLIENTE una licencia de uso del producto final para sus fines comerciales, en los medios acordados.`)
++(V("port")?"":"")+c("Portafolio",$("#port").checked?"El PRESTADOR podrá mostrar el trabajo realizado en su portafolio y redes profesionales, salvo la información confidencial.":"El PRESTADOR no publicará el trabajo sin autorización escrita del CLIENTE.")
++($("#conf").checked?c("Confidencialidad","Ambas partes guardarán reserva sobre la información no pública a la que accedan por este trabajo."):"")
++c("Cancelación",`Si el CLIENTE cancela después de reservada la fecha, el anticipo no es reembolsable y se cobrará hasta un <b>${esc(V("canc"))} %</b> del precio total, o el trabajo ya realizado si fuera mayor. Si el PRESTADOR no puede cumplir por causa propia, devolverá lo recibido.`)
++c("Fuerza mayor","Ninguna parte será responsable por incumplimientos causados por hechos fuera de su control (enfermedad, clima extremo, cortes de servicios, decisiones de autoridad). Las fechas se reprogramarán de común acuerdo.")
++c("Ley aplicable",`Este contrato se rige por las leyes de ${esc(V("ctry"))}. Las partes intentarán resolver cualquier diferencia de forma amistosa antes de acudir a otras vías.`)
++`<div style="display:flex;gap:40px;margin-top:70px"><div style="flex:1;border-top:1px solid #111;padding-top:6px">${esc(V("pn")||"PRESTADOR")}</div><div style="flex:1;border-top:1px solid #111;padding-top:6px">${esc(V("cn")||"CLIENTE")}</div></div>`}
+function draw(){$("#doc").innerHTML=build();$("#fC").hidden=kind!=="c";$("#fI").hidden=kind!=="i"}
+$$("#kind button").forEach(b=>b.onclick=()=>{kind=b.dataset.k;$$("#kind button").forEach(x=>x.classList.toggle("on",x===b));draw()});
+autosave();$$("input,select,textarea").forEach(e=>e.addEventListener("input",draw));$("#print").onclick=()=>window.print();draw();window.CON={build,setKind:k=>{kind=k;draw()}};
+
+</script>
+</body>
+</html>

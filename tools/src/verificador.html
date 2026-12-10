@@ -1,0 +1,56 @@
+---
+slug: verificador
+title: Verificador de copias
+desc: Compara la tarjeta con tu disco, o un disco con su respaldo, archivo por archivo. Te dice qué falta, qué sobra y qué está corrupto antes de formatear.
+cat: Respaldo
+order: 6
+---
+<section class="card">
+  <div id="noapi" class="note err" hidden>Este navegador no puede abrir carpetas. Usa Chrome o Edge en una computadora, o prueba con el ejemplo.</div>
+  <div class="grid2">
+    <div class="card" style="background:var(--glass2)"><div class="label">Original (tarjeta o disco)</div><b id="nA">Sin elegir</b><div class="actions"><button class="btn sm" id="pA" type="button">Elegir carpeta</button></div></div>
+    <div class="card" style="background:var(--glass2)"><div class="label">Copia (respaldo)</div><b id="nB">Sin elegir</b><div class="actions"><button class="btn sm" id="pB" type="button">Elegir carpeta</button></div></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="deep" data-save="deep" checked> Comparar el contenido (CRC32), no solo el tamaño. Más lento, más seguro.</label>
+  <label class="chk"><input type="checkbox" id="hid" data-save="hid"> Incluir archivos ocultos y miniaturas</label>
+  <div class="actions"><button class="btn primary" id="go" type="button" disabled>Verificar</button><button class="btn danger" id="stop" type="button" hidden>Cancelar</button><button class="btn" id="demo" type="button">Probar con un ejemplo</button></div>
+  <div id="prog" hidden style="margin-top:14px"><div style="height:8px;background:var(--glass2);border-radius:5px;overflow:hidden"><i id="bar" style="display:block;height:100%;width:0;background:var(--acc)"></i></div><p class="note mono" id="cur"></p></div>
+</section>
+<section class="card" id="res" hidden>
+  <div class="kpis" id="kp"></div>
+  <p id="verdict" style="font:700 18px var(--display);margin:16px 0 4px"></p>
+  <div class="actions"><button class="btn sm" id="csv" type="button">Descargar informe (CSV)</button></div>
+  <div style="overflow-x:auto;margin-top:12px"><table id="tb"></table></div>
+</section>
+<script>
+const HAS=typeof window.showDirectoryPicker==="function";if(!HAS){$("#noapi").hidden=false;$("#pA").disabled=$("#pB").disabled=true}
+const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+const crc=(p,b)=>{let c=(p^0xFFFFFFFF)>>>0;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+let A=null,B=null,cancel=false,rows=[];
+function memFile(name,data){const f={kind:"file",name,data,async getFile(){return new File([f.data],name)}};return f}
+function memDir(name){const k=new Map(),d={kind:"directory",name,async*entries(){for(const e of[...k])yield e},add(n,x){k.set(n,x);return d}};return d}
+function demo(){const mk=(...a)=>new Uint8Array(a),big=n=>new Uint8Array(n).map((_,i)=>i*7&255);
+const a=memDir("TARJETA_A7S3").add("DCIM",memDir("DCIM").add("C0001.MP4",memFile("C0001.MP4",big(900000))).add("C0002.MP4",memFile("C0002.MP4",big(700000))).add("C0003.MP4",memFile("C0003.MP4",big(500000))).add("A001.ARW",memFile("A001.ARW",big(300000))));
+const bad=big(700000);bad[350000]^=1;const b=memDir("RESPALDO").add("DCIM",memDir("DCIM").add("C0001.MP4",memFile("C0001.MP4",big(900000))).add("C0002.MP4",memFile("C0002.MP4",bad)).add("A001.ARW",memFile("A001.ARW",big(250000))).add("NOTAS.txt",memFile("NOTAS.txt",mk(1,2,3))));
+A=a;B=b;$("#nA").textContent=a.name+" (ejemplo)";$("#nB").textContent=b.name+" (ejemplo)";$("#go").disabled=false}
+async function scan(dir,pre,out,hid){for await(const[n,h]of dir.entries()){if(!hid&&(n.startsWith(".")||/^(THMBNL|SUB|\$RECYCLE\.BIN|SYSTEM VOLUME INFORMATION)$/i.test(n)))continue;if(h.kind==="directory")await scan(h,pre+n+"/",out,hid);else{const f=await h.getFile();out.set(pre+n,{h,size:f.size})}}}
+async function hash(h,onB){const f=await h.getFile(),r=f.stream().getReader();let c=0;for(;;){if(cancel)throw new Error("cancel");const{done,value}=await r.read();if(done)break;c=crc(c,value);onB(value.length)}return c}
+async function verify(){cancel=false;rows=[];$("#go").disabled=true;$("#stop").hidden=false;$("#prog").hidden=false;$("#res").hidden=true;$("#cur").textContent="Leyendo carpetas…";
+try{const ma=new Map(),mb=new Map(),hid=$("#hid").checked;await scan(A,"",ma,hid);await scan(B,"",mb,hid);
+ const all=[...new Set([...ma.keys(),...mb.keys()])].sort(),deep=$("#deep").checked;let total=0;for(const k of all){const a=ma.get(k),b=mb.get(k);if(deep&&a&&b&&a.size===b.size)total+=a.size*2}
+ let done=0;const bump=n=>{done+=n;$("#bar").style.width=(total?done/total*100:100)+"%"};
+ for(const k of all){if(cancel)break;const a=ma.get(k),b=mb.get(k);$("#cur").textContent=k;let st;
+  if(!b)st=["Falta en la copia","err"];else if(!a)st=["Sobra en la copia","warn"];else if(a.size!==b.size)st=["Tamaño distinto","err"];
+  else if(deep){const ca=await hash(a.h,bump),cb=await hash(b.h,bump);st=ca===cb?["Idéntico","ok"]:["Contenido distinto (corrupto)","err"]}else st=["Mismo tamaño","ok"];
+  rows.push({k,st:st[0],cls:st[1],sa:a?.size,sb:b?.size})}
+ show()}catch(e){if(e.message!=="cancel")$("#cur").textContent="Error: "+e.message}
+$("#go").disabled=false;$("#stop").hidden=true}
+function show(){const n=s=>rows.filter(r=>r.st===s).length,ok=rows.filter(r=>r.cls==="ok").length,bad=rows.filter(r=>r.cls==="err").length,extra=n("Sobra en la copia");
+$("#res").hidden=false;$("#kp").innerHTML=`<div class="kpi"><b>${rows.length}</b><span>archivos revisados</span></div><div class="kpi"><b class="ok">${ok}</b><span>correctos</span></div><div class="kpi"><b class="${bad?"err":""}">${bad}</b><span>con problema</span></div><div class="kpi"><b class="${extra?"warn":""}">${extra}</b><span>sobran en la copia</span></div>`;
+$("#verdict").innerHTML=bad?`<span class="err">✗ La copia NO está completa. No formatees la tarjeta.</span>`:`<span class="ok">✓ La copia coincide con el original.</span>`;$("#verdict").dataset.bad=bad;
+$("#tb").innerHTML="<tr><th>Archivo</th><th>Estado</th><th class='num'>Original</th><th class='num'>Copia</th></tr>"+[...rows].sort((a,b)=>(b.cls==="err")-(a.cls==="err")).map(r=>`<tr><td class="mono" style="font-size:12.5px">${esc(r.k)}</td><td class="${r.cls}">${esc(r.st)}</td><td class="num">${r.sa==null?"—":fmtBytes(r.sa)}</td><td class="num">${r.sb==null?"—":fmtBytes(r.sb)}</td></tr>`).join("");window.VER={rows}}
+async function pick(w){try{const h=await showDirectoryPicker({mode:"read",id:"ver"+w});if(w==="A")A=h;else B=h;$("#n"+w).textContent=h.name;$("#go").disabled=!(A&&B)}catch(e){}}
+$("#pA").onclick=()=>pick("A");$("#pB").onclick=()=>pick("B");$("#go").onclick=verify;$("#stop").onclick=()=>cancel=true;$("#demo").onclick=()=>{demo();verify()};
+$("#csv").onclick=()=>download("verificacion.csv",["archivo,estado,bytes_original,bytes_copia",...rows.map(r=>[r.k,r.st,r.sa??"",r.sb??""].map(csvEsc).join(","))].join("\n"),"text/csv");
+autosave();
+</script>

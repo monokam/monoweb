@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hoja de llamado · MONOKAM</title>
+<meta name="description" content="La hoja que le mandas a todo el equipo: horarios, locación, contactos y plan del día. Llénala una vez, imprímela o compártela como PDF.">
+<link rel="canonical" href="https://monokam.com/herramientas/callsheet/">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#000;--ink:#f5f5f7;--mute:#86868b;--faint:#58585d;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--line:rgba(255,255,255,.10);--acc:#d96a1d;--acc2:#f08a3e;--on-acc:#0a0a0a;--ok:#30d158;--warn:#ffb340;--err:#ff6961;--display:'Poppins',-apple-system,sans-serif;--body:'Plus Jakarta Sans',-apple-system,sans-serif;--mono:'DM Mono',ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:#000}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased;background:radial-gradient(900px 520px at 50% -140px,rgba(217,106,29,.20),transparent 70%),#000}
+.top{max-width:980px;margin:0 auto;padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.brand{font:800 15px var(--display);letter-spacing:.2px;color:var(--ink);text-decoration:none}
+.brand small{font:500 11px var(--mono);color:var(--mute);margin-left:6px;letter-spacing:.8px}
+.top a.nav{font:500 12px var(--mono);letter-spacing:.8px;color:var(--mute);text-decoration:none}.top a.nav:hover{color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:18px 20px 70px;display:grid;gap:14px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:1.6px;color:var(--acc2);text-transform:uppercase}
+h1{font:800 clamp(32px,6vw,48px)/1.06 var(--display);letter-spacing:-.03em;margin:8px 0 10px}
+h2{font:700 20px/1.2 var(--display);letter-spacing:-.02em;margin:0 0 4px}
+.lead{font-size:17px;color:var(--mute);max-width:640px;margin:0}
+.label{font:500 11.5px var(--mono);letter-spacing:1.2px;color:var(--mute);text-transform:uppercase;margin-bottom:8px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hero{padding:34px 22px 8px}
+.btn{font:600 14.5px var(--body);color:var(--ink);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:10px 18px;min-height:42px;cursor:pointer;transition:transform .12s,background .15s,opacity .15s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:rgba(255,255,255,.14)}.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,var(--acc2),var(--acc));color:var(--on-acc);border-color:transparent;font-weight:700}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:13px}.btn.ghost{background:transparent}.btn.danger{color:var(--err)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row{display:flex;gap:12px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}
+label.f{display:block;font-size:12.5px;color:var(--mute);margin:0 0 5px}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],input[type=tel],select,textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:42px}
+textarea{min-height:90px;resize:vertical;line-height:1.45}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.chk{display:flex;gap:10px;align-items:center;font-size:14.5px;cursor:pointer;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:500 11px var(--mono);letter-spacing:1px;color:var(--mute);text-align:left;padding:6px;text-transform:uppercase}
+td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:middle}
+td input,td select{min-height:36px;padding:6px 9px;font-size:14px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;background:var(--glass2);border-radius:999px;padding:5px 12px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:500 13px var(--body);color:var(--mute);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.chips button.on,.chips button:hover{color:var(--ink);border-color:var(--acc)}.chips button.on{background:rgba(217,106,29,.18)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--glass2);border-radius:16px;padding:12px 14px}.kpi b{display:block;font:700 22px var(--display);letter-spacing:-.02em}.kpi span{font-size:12px;color:var(--mute)}
+.kpi.big b{font-size:30px;color:var(--acc2)}
+.mono{font-family:var(--mono)}.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:18px;padding:4px 8px;border-radius:8px}.x:hover{color:var(--err);background:var(--glass)}
+footer{max-width:980px;margin:0 auto;padding:0 20px 40px;color:var(--faint);font-size:12.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--mute)}
+.doc{background:#fff;color:#111;border-radius:14px;padding:34px 38px;font:14px/1.55 'Plus Jakarta Sans',sans-serif}
+.doc h2,.doc h3{color:#111;font-family:'Poppins',sans-serif;margin:16px 0 6px}.doc table{font-size:13.5px}.doc td,.doc th{border-color:#ddd;color:#111}.doc th{color:#666}
+@media print{body{background:#fff!important;color:#000}.top,footer,.noprint,.hero{display:none!important}main{padding:0;max-width:none}.card.noprint{display:none!important}.doc{border-radius:0;padding:0}.cols{display:block}}
+#crewT td:first-child{min-width:140px}#crewT td:nth-child(2){min-width:140px}#schT td:nth-child(2){min-width:180px}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/herramientas/">MONOKAM<small>HERRAMIENTAS</small></a><a class="nav" href="/herramientas/">TODAS →</a></header>
+<main>
+<section class="hero noprint"><div class="eyebrow">Preproducción</div><h1>Hoja de llamado</h1><p class="lead">La hoja que le mandas a todo el equipo: horarios, locación, contactos y plan del día. Llénala una vez, imprímela o compártela como PDF.</p></section>
+<div class="cols">
+<section class="card noprint">
+  <div class="grid2">
+    <div><label class="f">Proyecto</label><input type="text" data-save="proj" id="proj" placeholder="Spot institucional"></div>
+    <div><label class="f">Cliente</label><input type="text" data-save="cli" id="cli"></div>
+    <div><label class="f">Fecha de rodaje</label><input type="date" data-save="date" id="date"></div>
+    <div><label class="f">Hora de llamado general</label><input type="time" data-save="call" id="call" value="07:00"></div>
+    <div><label class="f">Locación</label><input type="text" data-save="loc" id="loc" placeholder="Nombre del lugar"></div>
+    <div><label class="f">Dirección o enlace de mapa</label><input type="text" data-save="addr" id="addr"></div>
+    <div><label class="f">Productor(a)</label><input type="text" data-save="prod" id="prod"></div>
+    <div><label class="f">Teléfono del productor</label><input type="tel" data-save="tel" id="tel"></div>
+    <div><label class="f">Salida del sol / puesta</label><input type="text" data-save="sun" id="sun" placeholder="06:02 / 18:10"></div>
+    <div><label class="f">Clima previsto</label><input type="text" data-save="wx" id="wx" placeholder="Nublado, 18 °C"></div>
+  </div>
+  <div class="label" style="margin-top:18px">Equipo y llamados</div>
+  <div style="overflow-x:auto"><table id="crewT" style="min-width:520px"><thead><tr><th>Rol</th><th>Nombre</th><th>Teléfono</th><th style="width:90px">Llamado</th><th style="width:34px"></th></tr></thead><tbody></tbody></table></div>
+  <div class="actions"><button class="btn sm" id="addC" type="button">+ Persona</button></div>
+  <div class="label" style="margin-top:18px">Plan del día</div>
+  <div style="overflow-x:auto"><table id="schT" style="min-width:520px"><thead><tr><th style="width:90px">Hora</th><th>Actividad</th><th>Lugar</th><th style="width:34px"></th></tr></thead><tbody></tbody></table></div>
+  <div class="actions"><button class="btn sm" id="addS" type="button">+ Actividad</button></div>
+  <label class="f" style="margin-top:16px">Notas (vestuario, comida, permisos, estacionamiento)</label><textarea id="notes" data-save="notes"></textarea>
+  <label class="f" style="margin-top:10px">Contacto de emergencia / hospital cercano</label><input type="text" data-save="emg" id="emg">
+</section>
+<aside class="card noprint" style="position:sticky;top:12px"><div class="label">Listo</div><p class="note" style="margin-top:0">La hoja se arma sola a la derecha mientras llenas. Imprímela o guárdala como PDF para enviarla por WhatsApp.</p><div class="actions"><button class="btn primary" id="print" type="button">Imprimir / guardar PDF</button><button class="btn" id="copy" type="button">Copiar como texto</button></div><p class="note" id="msg"></p></aside>
+</div>
+<section class="doc" id="doc"></section>
+</main>
+<footer class="noprint"><span>Gratis en beta · Tus datos se quedan en tu navegador, nada se sube.</span><span><a href="/herramientas/">Más herramientas de MONOKAM</a></span></footer>
+<script>
+"use strict";
+const SLUG="callsheet";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem("mk."+SLUG+"."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("mk."+SLUG+"."+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const money=(n,cur="USD")=>new Intl.NumberFormat("es-EC",{style:"currency",currency:cur,minimumFractionDigits:2}).format(+n||0);
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:0};
+const fmtBytes=n=>{if(n<1024)return n+" B";const u=["KB","MB","GB","TB","PB"];let i=-1;do{n/=1024;i++}while(n>=1024&&i<4);return n.toFixed(n>=100?0:1)+" "+u[i]};
+const download=(name,text,type="text/plain")=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+const csvEsc=v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const uid=()=>Math.random().toString(36).slice(2,9);
+/* guardado automático de campos con data-save */
+function autosave(){$$("[data-save]").forEach(el=>{const k="f."+el.dataset.save,t=el.type==="checkbox"?"checked":"value";const v=store.get(k,null);if(v!==null)el[t]=v;el.addEventListener("input",()=>store.set(k,el[t]))})}
+
+let crew=store.get("crew",[{r:"Director(a)",n:"",t:"",h:"07:00"},{r:"Camarógrafo(a)",n:"",t:"",h:"07:00"},{r:"Sonidista",n:"",t:"",h:"07:30"}]),sch=store.get("sch",[{h:"07:00",a:"Llegada y armado",p:""},{h:"09:00",a:"Rodaje",p:""},{h:"13:00",a:"Almuerzo",p:""}]);
+autosave();
+const inp=(arr,key,i,k,ph="",type="text")=>`<input type="${type}" data-a="${arr}" data-i="${i}" data-k="${k}" value="${esc((key||{})[k])}" placeholder="${ph}">`;
+function tables(){$("#crewT tbody").innerHTML=crew.map((c,i)=>`<tr><td>${inp("c",c,i,"r")}</td><td>${inp("c",c,i,"n")}</td><td>${inp("c",c,i,"t","","tel")}</td><td>${inp("c",c,i,"h","","time")}</td><td><button class="x" data-d="c${i}" type="button">×</button></td></tr>`).join("");
+$("#schT tbody").innerHTML=sch.map((c,i)=>`<tr><td>${inp("s",c,i,"h","","time")}</td><td>${inp("s",c,i,"a")}</td><td>${inp("s",c,i,"p")}</td><td><button class="x" data-d="s${i}" type="button">×</button></td></tr>`).join("");
+$$("#crewT input,#schT input").forEach(e=>e.oninput=()=>{(e.dataset.a==="c"?crew:sch)[+e.dataset.i][e.dataset.k]=e.value;store.set("crew",crew);store.set("sch",sch);doc()});
+$$("[data-d]").forEach(b=>b.onclick=()=>{const t=b.dataset.d[0],i=+b.dataset.d.slice(1);(t==="c"?crew:sch).splice(i,1);store.set("crew",crew);store.set("sch",sch);tables();doc()})}
+const V=id=>$("#"+id).value;
+function doc(){const d=V("date")?new Date(V("date")+"T12:00:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"—";
+$("#doc").innerHTML=`<h2 style="margin-top:0;font-size:22px">HOJA DE LLAMADO${V("proj")?" · "+esc(V("proj")):""}</h2><table><tr><td><b>Fecha</b><br>${esc(d)}</td><td><b>Llamado general</b><br>${esc(V("call"))}</td><td><b>Cliente</b><br>${esc(V("cli")||"—")}</td></tr><tr><td><b>Locación</b><br>${esc(V("loc")||"—")}<br><small>${esc(V("addr"))}</small></td><td><b>Sol</b><br>${esc(V("sun")||"—")}</td><td><b>Clima</b><br>${esc(V("wx")||"—")}</td></tr><tr><td colspan="3"><b>Producción</b>: ${esc(V("prod")||"—")} · ${esc(V("tel"))}${V("emg")?"<br><b>Emergencias</b>: "+esc(V("emg")):""}</td></tr></table>
+<h3>Plan del día</h3><table><thead><tr><th>Hora</th><th>Actividad</th><th>Lugar</th></tr></thead><tbody>${[...sch].sort((a,b)=>a.h.localeCompare(b.h)).filter(x=>x.a).map(x=>`<tr><td>${esc(x.h)}</td><td>${esc(x.a)}</td><td>${esc(x.p)}</td></tr>`).join("")}</tbody></table>
+<h3>Equipo</h3><table><thead><tr><th>Rol</th><th>Nombre</th><th>Teléfono</th><th>Llamado</th></tr></thead><tbody>${crew.filter(x=>x.r||x.n).map(x=>`<tr><td>${esc(x.r)}</td><td>${esc(x.n)}</td><td>${esc(x.t)}</td><td>${esc(x.h)}</td></tr>`).join("")}</tbody></table>${V("notes")?`<h3>Notas</h3><p>${esc(V("notes")).replace(/\n/g,"<br>")}</p>`:""}`}
+$("#addC").onclick=()=>{crew.push({r:"",n:"",t:"",h:V("call")});store.set("crew",crew);tables();doc()};$("#addS").onclick=()=>{sch.push({h:"",a:"",p:""});store.set("sch",sch);tables();doc()};
+$$("[data-save]").forEach(e=>e.addEventListener("input",doc));$("#print").onclick=()=>window.print();
+$("#copy").onclick=async()=>{const t=$("#doc").innerText;$("#msg").textContent=(await copyText(t))?"Copiado. Pégalo en WhatsApp o correo.":"No pude copiar; usa Imprimir."};
+tables();doc();window.CS={doc};
+
+</script>
+</body>
+</html>
