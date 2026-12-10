@@ -154,6 +154,7 @@ td input{padding:7px 9px;min-height:36px}
     <h1>Copia tu tarjeta.<br><span class="grad">Sin perder nada.</span></h1>
     <p class="lead">Ordena por sesión, guarda en dos lugares a la vez y verifica cada archivo. Todo automático.</p>
     <button class="btn primary xl" id="btnSrc">Conectar tarjeta</button>
+    <div style="margin-top:12px"><button class="btn ghost sm" id="btnDemo">Probar con una tarjeta de ejemplo</button></div>
     <p class="fine">Solo lectura · Todo ocurre en tu computadora, nada se sube a internet</p>
     <ul class="feat">
       <li><b>Sesiones automáticas</b>Agrupa por fecha y hora de grabación.</li>
@@ -313,11 +314,11 @@ async function scanDir(dir, prefix, out, inProxy) {
   }
 }
 function setLoader(on, title) { const l = $("#loader"); l.classList.toggle("on", on); l.setAttribute("aria-hidden", on ? "false" : "true"); if (on) { $("#ldTitle").textContent = title || ""; $("#ldCount").textContent = ""; } }
-async function pickSource() {
+async function pickSource(demoDir) {
   if (state.running) return;
   const btn = $("#btnSrc"), old = "Conectar tarjeta";
   try {
-    const dir = await showDirectoryPicker({ id: "mc-origen", mode: "read" });
+    const dir = demoDir || await showDirectoryPicker({ id: "mc-origen", mode: "read" });
     btn.disabled = true; setLoader(true, "Leyendo tu tarjeta…"); const tL = Date.now();
     const files = []; await scanDir(dir, "", files, false);
     $("#ldCount").textContent = files.length + " archivos encontrados"; await sleep(Math.max(0, 1100 - (Date.now() - tL)));
@@ -326,10 +327,37 @@ async function pickSource() {
     $("#project").value = ""; $("#project").placeholder = dir.name;
     log("Tarjeta «" + dir.name + "»: " + files.length + " archivos, " + fmtBytes(files.reduce((a, f) => a + f.size, 0)));
     show("ready"); refresh(); maybeAutoStart();
-  } catch (e) { if (e.name !== "AbortError") log("No se pudo leer la tarjeta: " + e.message, "err"); }
+  } catch (e) { if (e.name === "SecurityError") { $("#noapi").innerHTML = "Esta vista no permite conectar carpetas. Descarga el archivo y ábrelo en <b>Google Chrome</b> o <b>Edge</b>, o usa la tarjeta de ejemplo."; $("#noapi").style.display = "block"; } else if (e.name !== "AbortError") log("No se pudo leer la tarjeta: " + e.message, "err"); }
   finally { btn.disabled = false; btn.textContent = old; setLoader(false); }
 }
-$("#btnSrc").onclick = pickSource; $("#btnSrc2").onclick = pickSource;
+$("#btnSrc").onclick = () => pickSource(); $("#btnSrc2").onclick = () => pickSource();
+
+/* ---- tarjeta de ejemplo: carpetas en memoria con la misma interfaz que las reales ---- */
+function memFile(name, blob, mtime) {
+  const f = { kind: "file", name, blob, mtime, async getFile() { return new File([f.blob], name, { lastModified: f.mtime || Date.now() }); },
+    async createWritable() { const parts = []; return { write: async c => { parts.push(c); }, close: async () => { f.blob = new Blob(parts); }, abort: async () => { } }; } };
+  return f;
+}
+function memDir(name) {
+  const kids = new Map();
+  const d = { kind: "directory", name, async *entries() { for (const kv of [...kids]) yield kv; },
+    async getDirectoryHandle(n, o) { let c = kids.get(n); if (!c) { if (!o?.create) throw new DOMException("No existe", "NotFoundError"); c = memDir(n); kids.set(n, c); } return c; },
+    async getFileHandle(n, o) { let c = kids.get(n); if (!c || c.kind !== "file") { if (!o?.create) throw new DOMException("No existe", "NotFoundError"); c = memFile(n, new Blob([]), Date.now()); kids.set(n, c); } return c; },
+    async removeEntry(n) { kids.delete(n); }, async isSameEntry(o) { return o === d; }, async resolve() { return null; },
+    async queryPermission() { return "granted"; }, async requestPermission() { return "granted"; } };
+  return d;
+}
+async function startDemo() {
+  const root = memDir("TARJETA_DEMO"), dcim = await root.getDirectoryHandle("DCIM", { create: true }), thm = await (await root.getDirectoryHandle("PRIVATE", { create: true })).getDirectoryHandle("THMBNL", { create: true });
+  const base = new Date(); base.setHours(9, 0, 0, 0); const H = 3600e3, MB = 1048576;
+  const mk = async (dir, name, mb, atH) => { const f = await dir.getFileHandle(name, { create: true }); f.blob = new Blob([new Uint8Array(Math.round(mb * MB)).map((_, i) => (i * 31) & 255)]); f.mtime = base.getTime() + atH * H; };
+  for (const [n, mb, h] of [["C0001.MP4", 9, 0], ["C0002.MP4", 7, 0.3], ["C0003.MP4", 11, 0.6], ["A001.ARW", 4, 1], ["A002.ARW", 4, 1.1], ["A003.JPG", 1.2, 1.2], ["C0004.MP4", 8, 9], ["C0005.MP4", 10, 9.4], ["A004.ARW", 4, 9.8], ["A005.JPG", 1.4, 10]]) await mk(dcim, n, mb, h);
+  await mk(thm, "T0001.JPG", .05, 0);
+  state.dests[0] = memDir("Disco de trabajo (demo)"); state.dests[1] = memDir("Respaldo (demo)"); showDest(0); showDest(1);
+  log("Modo ejemplo: carpetas simuladas en memoria, no se toca ningún disco.", "warn");
+  await pickSource(root);
+}
+$("#btnDemo").onclick = startDemo;
 
 const activeFiles = () => state.files.filter(f => $("#proxy").checked || !f.proxy);
 function refresh() {
@@ -579,7 +607,7 @@ function maybeAutoStart() {
 }
 
 window.MC = { classify, crc32, composeSessions, sanitize, altName, state, refresh };
-if (HAS_API) loadSaved(); else document.querySelectorAll("button").forEach(b => b.disabled = true);
+if (HAS_API) loadSaved(); else document.querySelectorAll("button").forEach(b => { if (b.id !== "btnDemo") b.disabled = true; });
 show("idle");
 </script>
 </body>
