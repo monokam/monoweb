@@ -21,9 +21,17 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html{background:var(--bg)}
+html{background:#000}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased;
-  background:radial-gradient(900px 520px at 50% -140px,rgba(217,106,29,.20),transparent 70%),var(--bg)}
+  background:transparent;position:relative}
+
+/* fondo: fotos de producción, 20 % */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#000;pointer-events:none}
+.bgi{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 2.2s ease;transform:scale(1.02);will-change:opacity,transform}
+.bgi.on{opacity:.2;animation:kb 16s ease-out forwards}
+@keyframes kb{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(-1.2%,-1%,0)}}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(1100px 600px at 50% -120px,rgba(217,106,29,.16),transparent 70%),linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.4) 90%)}
+@media (prefers-reduced-motion:reduce){.bgi.on{animation:none}}
 .top{max-width:760px;margin:0 auto;padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center}
 .brand{font:800 15px var(--display);letter-spacing:.2px;color:var(--ink);text-decoration:none}
 .brand small{font:500 11px var(--mono);color:var(--mute);margin-left:6px;letter-spacing:.8px}
@@ -41,7 +49,7 @@ h2{font:700 24px/1.15 var(--display);letter-spacing:-.02em;margin:0}
 .grad{background:linear-gradient(90deg,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* tarjetas */
-.card{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:22px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:22px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .stage{padding:54px 22px 40px}
 
 /* botones */
@@ -163,6 +171,7 @@ td input{padding:7px 9px;min-height:36px}
 </style>
 </head>
 <body>
+<div class="bg" id="bg" aria-hidden="true"></div>
 <header class="top"><a class="brand" href="/apps/">MONOKAM<small>COPY</small></a><span class="ver">v1</span></header>
 <main>
   <div class="banner" id="noapi" role="alert">Este navegador no puede conectar carpetas. Abre MONOKAM Copy en <b>Google Chrome</b> o <b>Microsoft Edge</b>, en una computadora.</div>
@@ -418,8 +427,8 @@ function renderProds() {
   box.querySelectorAll(".prod").forEach(el => {
     const i = +el.dataset.i, s = ss[i], inp = el.querySelector("input"), gh = el.querySelector(".ghost"), sg = el.querySelector(".sug"), ch = el.querySelector(".qchips"), fold = el.querySelector(".prod-fold");
     const paint = () => {
-      const typed = inp.value, sug = document.activeElement === inp || !typed ? suggest(s, typed) : suggest(s, typed);
-      gh.innerHTML = sug ? esc(typed) + "<i>" + esc(sug.slice(typed.length)) + "</i>" : ""; sg.classList.toggle("has", !!sug && document.activeElement === inp);
+      const typed = inp.value, foc = document.activeElement === inp, sug = foc ? suggest(s, typed) : "";
+      gh.innerHTML = sug ? esc(typed) + "<i>" + esc(sug.slice(typed.length)) + "</i>" : ""; sg.classList.toggle("has", !!sug);
       s.label = typed; s.name = sessFolder(s); state.labels[s.key] = typed; fold.innerHTML = "Carpeta: <b>" + esc(s.name) + "</b>";
       ch.innerHTML = candidates(s).slice(0, 4).filter(n => n.toLowerCase() !== typed.toLowerCase()).map(n => `<button type="button">${esc(n)}</button>`).join("");
       ch.querySelectorAll("button").forEach(b => b.onclick = () => { inp.value = b.textContent; paint(); cancelAuto("Revisa los nombres y pulsa «Copiar»."); });
@@ -678,6 +687,15 @@ function maybeAutoStart() {
   let n = 5; const tick = () => { $("#auto-msg").innerHTML = `Todo listo. Empiezo a copiar en <b>${n}</b> · <a href="#" id="btnAutoNo" style="color:inherit">esperar</a>`; $("#btnAutoNo").onclick = ev => { ev.preventDefault(); cancelAuto("Pausado. Pulsa «Copiar» cuando quieras."); }; };
   tick(); autoTimer = setInterval(() => { n--; if (n <= 0) { cancelAuto(); start(); } else tick(); }, 1000);
 }
+
+
+/* fondo rotativo con fotos de producción (20 % de opacidad) */
+(function () {
+  const base = "https://monokam.com/assets/portfolio/", list = ["DSC01525", "DSC04422", "DSC01562", "DSC04411", "DSC09687", "ceibos-2", "DSC01382"].map(n => base + n + "-sm.jpg");
+  const box = $("#bg"); if (!box) return; let k = 0, els = [];
+  list.forEach(u => { const im = new Image(); im.onload = () => { const d = document.createElement("div"); d.className = "bgi"; d.style.backgroundImage = "url('" + u + "')"; box.appendChild(d); els.push(d); if (els.length === 1) d.classList.add("on"); }; im.src = u; });
+  setInterval(() => { if (els.length < 2) return; const o = els[k % els.length]; k++; const n = els[k % els.length]; o.classList.remove("on"); void n.offsetWidth; n.classList.add("on"); }, 7000);
+})();
 
 window.MC = { classify, crc32, composeSessions, sanitize, altName, state, refresh };
 if (HAS_API) loadSaved(); else document.querySelectorAll("button").forEach(b => { if (b.id !== "btnDemo") b.disabled = true; });
