@@ -3,14 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MonokamCopy · Web</title>
+<title>MONOKAM Copy · Copia tus tarjetas SD sin perder nada</title>
+<meta name="description" content="MONOKAM Copy: copia tarjetas SD a uno o dos destinos, ordenadas por sesión y verificadas archivo por archivo. Gratis, en tu navegador.">
+<link rel="canonical" href="https://monokam.com/apps/copy/">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#14161a;--mute:#5d6470;--line:#dfe2e8;--acc:#1f4fd8;--acc-ink:#fff;--ok:#0b7a3e;--warn:#a15c00;--err:#b3261e;--bar:#e6e9ef}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a20;--ink:#eceef2;--mute:#9aa3b2;--line:#2a2f39;--acc:#6b8cff;--acc-ink:#0b1020;--ok:#4cc38a;--warn:#e0a24a;--err:#ff7b72;--bar:#252a34}}
+:root{--bg:#0a0a0a;--card:#121212;--ink:#f3f1ee;--mute:#8f8c87;--line:#ffffff1c;--acc:#d96a1d;--acc-ink:#0a0a0a;--ok:#4cc38a;--warn:#e0a24a;--err:#ff7b72;--bar:#ffffff14;--display:'Poppins',sans-serif;--body:'Plus Jakarta Sans',sans-serif;--mono:'DM Mono',monospace;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
 header{padding:20px 16px 8px;max-width:980px;margin:0 auto}
-h1{margin:0;font-size:22px;letter-spacing:-.2px}
+h1{margin:0;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.4px}
+h1 a{color:inherit;text-decoration:none}
+h1 small{font-family:var(--mono)}
+.card h2{font-family:var(--display)}
 h1 small{font-weight:500;color:var(--mute);font-size:13px;margin-left:8px}
 main{max-width:980px;margin:0 auto;padding:8px 16px 60px;display:grid;gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
@@ -34,7 +42,7 @@ th{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;let
 td input{width:100%}
 .bar{height:10px;background:var(--bar);border-radius:6px;overflow:hidden}
 .bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
-#log{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;height:190px;overflow:auto;white-space:pre-wrap}
+#log{font:12.5px/1.5 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;height:190px;overflow:auto;white-space:pre-wrap}
 .dest{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .dest>div{border:1px dashed var(--line);border-radius:10px;padding:12px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin:0}
@@ -47,7 +55,7 @@ summary{cursor:pointer;min-height:32px}
 </head>
 <body>
 <header>
-  <h1>MonokamCopy <small>versión web · v1</small></h1>
+  <h1><a href="/apps/">MONOKAM</a> <small>COPY · v1</small></h1>
   <p class="hint">Conecta la tarjeta, elige dónde guardar y listo: la app ordena, copia y verifica sola. Todo ocurre en tu computadora; nada se sube a internet.</p>
 </header>
 <main>
