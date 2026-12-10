@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hora dorada y luz solar · MONOKAM</title>
+<meta name="description" content="Cuándo sale y se pone el sol, la hora dorada y la hora azul en tu locación y fecha, y dónde estará el sol en cada momento. Para planear rodajes exteriores.">
+<link rel="canonical" href="https://monokam.com/herramientas/luz-solar/">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#000;--ink:#f5f5f7;--mute:#86868b;--faint:#58585d;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--line:rgba(255,255,255,.10);--acc:#d96a1d;--acc2:#f08a3e;--on-acc:#0a0a0a;--ok:#30d158;--warn:#ffb340;--err:#ff6961;--display:'Poppins',-apple-system,sans-serif;--body:'Plus Jakarta Sans',-apple-system,sans-serif;--mono:'DM Mono',ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:#000}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased;background:radial-gradient(900px 520px at 50% -140px,rgba(217,106,29,.20),transparent 70%),#000}
+.top{max-width:980px;margin:0 auto;padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.brand{font:800 15px var(--display);letter-spacing:.2px;color:var(--ink);text-decoration:none}
+.brand small{font:500 11px var(--mono);color:var(--mute);margin-left:6px;letter-spacing:.8px}
+.top a.nav{font:500 12px var(--mono);letter-spacing:.8px;color:var(--mute);text-decoration:none}.top a.nav:hover{color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:18px 20px 70px;display:grid;gap:14px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:1.6px;color:var(--acc2);text-transform:uppercase}
+h1{font:800 clamp(32px,6vw,48px)/1.06 var(--display);letter-spacing:-.03em;margin:8px 0 10px}
+h2{font:700 20px/1.2 var(--display);letter-spacing:-.02em;margin:0 0 4px}
+.lead{font-size:17px;color:var(--mute);max-width:640px;margin:0}
+.label{font:500 11.5px var(--mono);letter-spacing:1.2px;color:var(--mute);text-transform:uppercase;margin-bottom:8px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hero{padding:34px 22px 8px}
+.btn{font:600 14.5px var(--body);color:var(--ink);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:10px 18px;min-height:42px;cursor:pointer;transition:transform .12s,background .15s,opacity .15s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:rgba(255,255,255,.14)}.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,var(--acc2),var(--acc));color:var(--on-acc);border-color:transparent;font-weight:700}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:13px}.btn.ghost{background:transparent}.btn.danger{color:var(--err)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row{display:flex;gap:12px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}
+label.f{display:block;font-size:12.5px;color:var(--mute);margin:0 0 5px}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],input[type=tel],select,textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:42px}
+textarea{min-height:90px;resize:vertical;line-height:1.45}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.chk{display:flex;gap:10px;align-items:center;font-size:14.5px;cursor:pointer;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:500 11px var(--mono);letter-spacing:1px;color:var(--mute);text-align:left;padding:6px;text-transform:uppercase}
+td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:middle}
+td input,td select{min-height:36px;padding:6px 9px;font-size:14px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;background:var(--glass2);border-radius:999px;padding:5px 12px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:500 13px var(--body);color:var(--mute);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.chips button.on,.chips button:hover{color:var(--ink);border-color:var(--acc)}.chips button.on{background:rgba(217,106,29,.18)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--glass2);border-radius:16px;padding:12px 14px}.kpi b{display:block;font:700 22px var(--display);letter-spacing:-.02em}.kpi span{font-size:12px;color:var(--mute)}
+.kpi.big b{font-size:30px;color:var(--acc2)}
+.mono{font-family:var(--mono)}.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:18px;padding:4px 8px;border-radius:8px}.x:hover{color:var(--err);background:var(--glass)}
+footer{max-width:980px;margin:0 auto;padding:0 20px 40px;color:var(--faint);font-size:12.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--mute)}
+.doc{background:#fff;color:#111;border-radius:14px;padding:34px 38px;font:14px/1.55 'Plus Jakarta Sans',sans-serif}
+.doc h2,.doc h3{color:#111;font-family:'Poppins',sans-serif;margin:16px 0 6px}.doc table{font-size:13.5px}.doc td,.doc th{border-color:#ddd;color:#111}.doc th{color:#666}
+@media print{body{background:#fff!important;color:#000}.top,footer,.noprint,.hero{display:none!important}main{padding:0;max-width:none}.card.noprint{display:none!important}.doc{border-radius:0;padding:0}.cols{display:block}}
+
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/herramientas/">MONOKAM<small>HERRAMIENTAS</small></a><a class="nav" href="/herramientas/">TODAS →</a></header>
+<main>
+<section class="hero noprint"><div class="eyebrow">Rodaje</div><h1>Hora dorada y luz solar</h1><p class="lead">Cuándo sale y se pone el sol, la hora dorada y la hora azul en tu locación y fecha, y dónde estará el sol en cada momento. Para planear rodajes exteriores.</p></section>
+<div class="cols">
+<section class="card">
+  <div class="grid2">
+    <div><label class="f">Ciudad</label><select id="city"></select></div>
+    <div><label class="f">Fecha</label><input type="date" id="date"></div>
+    <div><label class="f">Latitud</label><input type="number" id="lat" step="0.0001" data-save="lat"></div>
+    <div><label class="f">Longitud</label><input type="number" id="lon" step="0.0001" data-save="lon"></div>
+    <div><label class="f">Zona horaria (UTC)</label><select id="tz" data-save="tz"></select></div>
+    <div style="align-self:end"><button class="btn" id="gps" type="button">Usar mi ubicación</button></div>
+  </div>
+  <div class="label" style="margin-top:20px">Tu día de luz</div>
+  <div id="bar" style="position:relative;height:46px;border-radius:12px;overflow:hidden;background:#0b0b10"></div>
+  <div class="row between mono" style="font-size:11px;color:var(--mute);margin-top:4px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  <div class="grid2" style="margin-top:14px"><div><label class="f">Hora a consultar: <b id="tLbl"></b></label><input type="range" id="t" min="0" max="1439" step="1" style="width:100%;accent-color:var(--acc)"></div><div class="kpis"><div class="kpi"><b id="alt">—</b><span>altura del sol</span></div><div class="kpi"><b id="az">—</b><span>dirección (azimut)</span></div></div></div>
+</section>
+<aside class="card" style="position:sticky;top:12px"><div class="label">Horarios (hora local)</div><div id="out"></div><p class="note">Cálculo astronómico con una precisión de unos pocos minutos. Revisa el clima y las nubes: cambian la luz real.</p></aside>
+</div>
+</main>
+<footer class="noprint"><span>Gratis en beta · Tus datos se quedan en tu navegador, nada se sube.</span><span><a href="/herramientas/">Más herramientas de MONOKAM</a></span></footer>
+<script>
+"use strict";
+const SLUG="luz-solar";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem("mk."+SLUG+"."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("mk."+SLUG+"."+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const money=(n,cur="USD")=>new Intl.NumberFormat("es-EC",{style:"currency",currency:cur,minimumFractionDigits:2}).format(+n||0);
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:0};
+const fmtBytes=n=>{if(n<1024)return n+" B";const u=["KB","MB","GB","TB","PB"];let i=-1;do{n/=1024;i++}while(n>=1024&&i<4);return n.toFixed(n>=100?0:1)+" "+u[i]};
+const download=(name,text,type="text/plain")=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){return false}};
+const csvEsc=v=>{v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const uid=()=>Math.random().toString(36).slice(2,9);
+/* guardado automático de campos con data-save */
+function autosave(){$$("[data-save]").forEach(el=>{const k="f."+el.dataset.save,t=el.type==="checkbox"?"checked":"value";const v=store.get(k,null);if(v!==null)el[t]=v;el.addEventListener("input",()=>store.set(k,el[t]))})}
+
+const CITIES=[["Quito",-0.1807,-78.4678,-5],["Guayaquil",-2.1894,-79.8891,-5],["Cuenca",-2.9001,-79.0059,-5],["Manta",-0.9677,-80.7089,-5],["Loja",-3.9931,-79.2042,-5],["Ambato",-1.2417,-78.6197,-5],["Galápagos (Pto. Ayora)",-0.743,-90.315,-6],["Bogotá",4.711,-74.0721,-5],["Ciudad de México",19.4326,-99.1332,-6],["Madrid",40.4168,-3.7038,1],["Buenos Aires",-34.6037,-58.3816,-3],["Otra (manual)",0,0,0]];
+$("#city").innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");
+$("#tz").innerHTML=Array.from({length:27},(_,i)=>i-12).map(h=>`<option value="${h}">UTC${h>=0?"+":""}${h}</option>`).join("");
+const rad=Math.PI/180;
+function pos(jd,lat,lon){const n=jd-2451545.0,L=(280.460+0.9856474*n)%360,g=((357.528+0.9856003*n)%360)*rad,lam=(L+1.915*Math.sin(g)+0.020*Math.sin(2*g))*rad,eps=(23.439-0.0000004*n)*rad;
+const dec=Math.asin(Math.sin(eps)*Math.sin(lam)),ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam));
+const gmst=(18.697374558+24.06570982441908*n)%24,lst=(gmst*15+lon)*rad,ha=lst-ra,la=lat*rad;
+const alt=Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha));
+let az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(la)-Math.sin(la)*Math.cos(ha))/rad;az=(az+360)%360;return{alt:alt/rad,az}}
+const jdOf=(y,m,d,minUTC)=>Date.UTC(y,m-1,d,0,minUTC)/86400000+2440587.5;
+function day(lat,lon,tz,y,m,d){const A=[];for(let i=0;i<1440;i++){A.push(pos(jdOf(y,m,d,i-tz*60),lat,lon).alt)}return A}
+function cross(A,th,rising){for(let i=1;i<1440;i++){if(rising?(A[i-1]<th&&A[i]>=th):(A[i-1]>th&&A[i]<=th))return i-1+(th-A[i-1])/(A[i]-A[i-1])}return null}
+const hm=m=>m==null?"—":p2(Math.floor(m/60)%24)+":"+p2(Math.floor(m%60));
+function compute(){const[y,m,d]=$("#date").value.split("-").map(Number),lat=num($("#lat").value),lon=num($("#lon").value),tz=+$("#tz").value,A=day(lat,lon,tz,y,m,d);
+const R={sr:cross(A,-0.833,true),ss:cross(A,-0.833,false),gmEnd:cross(A,6,true),geStart:cross(A,6,false),bmStart:cross(A,-8,true),bmEnd:cross(A,-4,true),beStart:cross(A,-4,false),beEnd:cross(A,-8,false),civM:cross(A,-6,true),civE:cross(A,-6,false)};
+R.gmStart=R.bmEnd;R.geEnd=R.beStart;let mx=-90,mi=0;A.forEach((a,i)=>{if(a>mx){mx=a;mi=i}});R.noon=mi;R.max=mx;return{A,R}}
+function draw(){const{A,R}=compute(),r=R;
+const seg=(a,b,c)=>a==null||b==null?"":`<div style="position:absolute;top:0;bottom:0;left:${a/14.4}%;width:${Math.max(0,(b-a)/14.4)}%;background:${c}"></div>`;
+const hasSun=A.some(a=>a>0);
+$("#bar").innerHTML=(hasSun?seg(r.sr,r.ss,"#4a6fa5"):"")+seg(r.bmStart,r.bmEnd,"#1f3b73")+seg(r.beStart,r.beEnd,"#1f3b73")+seg(r.sr,r.gmEnd,"#d96a1d")+seg(r.geStart,r.ss,"#d96a1d")+`<div id="cur" style="position:absolute;top:0;bottom:0;width:2px;background:#fff;left:${$("#t").value/14.4}%"></div>`;
+const row=(c,n,v)=>`<div class="row between" style="padding:7px 0;border-top:1px solid var(--line)"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:8px"></i>${n}</span><b class="mono">${v}</b></div>`;
+$("#out").innerHTML=row("#1f3b73","Hora azul (mañana)",hm(r.bmStart)+" – "+hm(r.bmEnd))+row("#d96a1d","Hora dorada (mañana)",hm(r.gmStart)+" – "+hm(r.gmEnd))+row("#f5c542","Amanecer",hm(r.sr))+row("#fff","Mediodía solar",hm(r.noon)+" · "+r.max.toFixed(0)+"°")+row("#f5c542","Atardecer",hm(r.ss))+row("#d96a1d","Hora dorada (tarde)",hm(r.geStart)+" – "+hm(r.geEnd))+row("#1f3b73","Hora azul (tarde)",hm(r.beStart)+" – "+hm(r.beEnd))+row("#86868b","Duración del día",r.sr!=null&&r.ss!=null?Math.floor((r.ss-r.sr)/60)+" h "+p2(Math.round((r.ss-r.sr)%60))+" min":"—");
+const t=+$("#t").value,pp=pos(jdOf(...$("#date").value.split("-").map(Number),t-(+$("#tz").value)*60),num($("#lat").value),num($("#lon").value));
+$("#tLbl").textContent=hm(t);$("#alt").textContent=pp.alt.toFixed(1)+"°";$("#az").textContent=pp.az.toFixed(0)+"° "+["N","NE","E","SE","S","SO","O","NO"][Math.round(pp.az/45)%8];
+window.SOL={r,compute}}
+const now=new Date();$("#date").value=now.getFullYear()+"-"+p2(now.getMonth()+1)+"-"+p2(now.getDate());
+autosave();const ci=store.get("city",0);$("#city").value=ci;if(store.get("f.lat",null)===null||ci!=11){const c=CITIES[ci];$("#lat").value=c[1];$("#lon").value=c[2];$("#tz").value=c[3]}
+$("#t").value=store.get("t",1080);
+$("#city").onchange=()=>{const c=CITIES[+$("#city").value];store.set("city",+$("#city").value);if(+$("#city").value!==CITIES.length-1){$("#lat").value=c[1];$("#lon").value=c[2];$("#tz").value=c[3];["lat","lon","tz"].forEach(k=>store.set("f."+k,$("#"+k).value))}draw()};
+["#date","#lat","#lon","#tz"].forEach(s=>$(s).addEventListener("input",draw));$("#t").addEventListener("input",()=>{store.set("t",$("#t").value);draw()});
+$("#gps").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{$("#city").value=CITIES.length-1;$("#lat").value=p.coords.latitude.toFixed(4);$("#lon").value=p.coords.longitude.toFixed(4);$("#tz").value=Math.round(-new Date().getTimezoneOffset()/60);draw()},()=>alert("No pude obtener tu ubicación. Elige una ciudad o escribe las coordenadas."));
+draw();
+
+</script>
+</body>
+</html>

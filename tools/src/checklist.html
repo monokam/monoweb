@@ -1,0 +1,42 @@
+---
+slug: checklist
+title: Checklist de equipo
+desc: Que no se te olvide nada. Listas listas para rodaje, entrevista, evento, foto de producto, dron y podcast. Marca, añade lo tuyo e imprime.
+cat: Rodaje
+order: 2
+---
+<section class="card noprint"><div class="label">Tipo de trabajo</div><div class="chips" id="types"></div>
+<div class="row wrap between" style="margin-top:16px"><div style="flex:1;min-width:220px"><div class="kpis" style="grid-template-columns:1fr"><div class="kpi"><b id="prog">0%</b><span id="progTxt"></span></div></div></div><div class="actions" style="margin:0"><button class="btn sm" id="reset" type="button">Desmarcar todo</button><button class="btn sm" id="print" type="button">Imprimir</button></div></div></section>
+<section id="lists" class="grid2" style="align-items:start"></section>
+<section class="card noprint"><div class="label">Añadir lo tuyo</div><div class="row wrap"><div style="flex:1;min-width:200px"><input type="text" id="newItem" placeholder="Ej. Filtro polarizador 77 mm"></div><div style="width:200px"><select id="newGrp"></select></div><button class="btn primary" id="addItem" type="button">Añadir</button></div></section>
+<style>.grp h2{font-size:16px;margin-bottom:6px}.it{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}.it:first-of-type{border-top:0}.it span{flex:1}.it.done span{color:var(--faint);text-decoration:line-through}.it .x{opacity:.5}@media print{.grp{break-inside:avoid;background:#fff;border:1px solid #bbb;color:#000}.it{border-color:#ddd}.it span{color:#000!important}}</style>
+<script>
+const G=["Cámara","Audio","Luz","Soporte","Energía","Almacenamiento","Documentos y logística"];
+const BASE={
+"Cámara":["Cuerpo de cámara","Lentes","Tapas y parasol","Paño de limpieza y soplador","Filtros ND / polarizador"],
+"Energía":["Baterías cargadas","Cargador","Alargador y regleta","Batería V-mount o externa"],
+"Almacenamiento":["Tarjetas formateadas (en la cámara)","Lector de tarjetas","Disco de trabajo","Disco de respaldo","Cable USB / Thunderbolt"],
+"Documentos y logística":["Hoja de llamado impresa","Contrato / permisos firmados","Contactos del cliente","Dirección y ruta","Botiquín, agua y comida"]};
+const T={
+"Video corporativo":{"Cámara":["Cámara B o de respaldo"],"Audio":["Micrófono de solapa x2","Grabadora de audio","Boom y pértiga","Audífonos de monitoreo"],"Luz":["Luz principal + difusor","Luz de relleno","Banderas / rebotadores"],"Soporte":["Trípode","Gimbal o estabilizador","Slider"]},
+"Entrevista":{"Audio":["Micrófono de solapa x2","Micrófono boom","Grabadora de audio","Audífonos de monitoreo"],"Luz":["Luz principal + difusor","Luz de pelo / contra","Fondo o telón","Rebotador"],"Soporte":["Trípode","Claqueta","Silla para el entrevistado"],"Documentos y logística":["Preguntas impresas","Autorización de imagen firmada"]},
+"Evento / cobertura":{"Cámara":["Segundo cuerpo","Lente gran angular","Lente tele"],"Audio":["Micrófono para cámara","Entrada de línea de la mesa de sonido"],"Luz":["Luz de cámara (on-camera)","Flash y difusor"],"Soporte":["Monópode","Gimbal","Mochila / chaleco de equipo"],"Energía":["Baterías extra (doble)"]},
+"Foto de producto / alimentos":{"Cámara":["Lente macro","Cable para disparo remoto"],"Luz":["Luz continua o flash","Softbox / difusor","Rebotadores blancos y negros","Fondos de colores"],"Soporte":["Trípode estable","Mesa y superficies","Pinzas, cinta y plastilina","Atomizador y pinzas finas"],"Documentos y logística":["Productos y repuestos","Guía de estilo de la marca"]},
+"Dron":{"Cámara":["Dron y control","Hélices de repuesto","Filtros ND del dron"],"Energía":["Baterías del dron cargadas","Cargador múltiple"],"Almacenamiento":["Tarjeta microSD formateada"],"Documentos y logística":["Permiso de vuelo y seguro","Revisar clima y viento","Revisar zona de vuelo","Observador de seguridad"]},
+"Podcast / audio":{"Audio":["Micrófonos x2","Interfaz de audio","Audífonos x2","Antipop y brazo","Cables XLR"],"Soporte":["Paneles acústicos o mantas"],"Documentos y logística":["Guion / temario","Invitado confirmado"]}};
+let type=store.get("type","Video corporativo"),extra=store.get("extra",{}),st=store.get("st",{});
+function items(){const m={};for(const g of G)m[g]=[...(BASE[g]||[]),...((T[type]||{})[g]||[]),...((extra[type]||{})[g]||[])];return m}
+function draw(){store.set("type",type);
+$("#types").innerHTML=Object.keys(T).map(t=>`<button type="button" class="${t===type?"on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+$$("#types button").forEach(b=>b.onclick=()=>{type=b.dataset.t;draw()});
+const m=items(),s=st[type]||{};let tot=0,done=0;
+$("#lists").innerHTML=G.filter(g=>m[g].length).map(g=>`<div class="card grp"><h2>${g}</h2>${m[g].map(n=>{tot++;const d=!!s[g+"|"+n];if(d)done++;const isX=((extra[type]||{})[g]||[]).includes(n);return `<label class="it ${d?"done":""}"><input type="checkbox" data-k="${esc(g+"|"+n)}" ${d?"checked":""}><span>${esc(n)}</span>${isX?`<button class="x noprint" type="button" data-rm="${esc(g+"|"+n)}" aria-label="Quitar">×</button>`:""}</label>`}).join("")}</div>`).join("");
+$$("#lists input").forEach(c=>c.onchange=()=>{(st[type]??={})[c.dataset.k]=c.checked;store.set("st",st);draw()});
+$$("#lists [data-rm]").forEach(b=>b.onclick=e=>{e.preventDefault();const[g,n]=b.dataset.rm.split("|");extra[type][g]=extra[type][g].filter(x=>x!==n);store.set("extra",extra);draw()});
+const p=tot?Math.round(done/tot*100):0;$("#prog").textContent=p+"%";$("#progTxt").textContent=done+" de "+tot+(p===100?" · todo listo para salir":" marcados");$("#prog").style.color=p===100?"var(--ok)":""}
+$("#newGrp").innerHTML=G.map(g=>`<option>${g}</option>`).join("");
+$("#addItem").onclick=()=>{const v=$("#newItem").value.trim();if(!v)return;const g=$("#newGrp").value;((extra[type]??={})[g]??=[]).push(v);store.set("extra",extra);$("#newItem").value="";draw()};
+$("#newItem").addEventListener("keydown",e=>{if(e.key==="Enter")$("#addItem").click()});
+$("#reset").onclick=()=>{st[type]={};store.set("st",st);draw()};$("#print").onclick=()=>window.print();
+draw();window.CK={items,pick:t=>{type=t;draw()}};
+</script>

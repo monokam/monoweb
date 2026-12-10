@@ -1,0 +1,58 @@
+---
+slug: luz-solar
+title: Hora dorada y luz solar
+desc: Cuándo sale y se pone el sol, la hora dorada y la hora azul en tu locación y fecha, y dónde estará el sol en cada momento. Para planear rodajes exteriores.
+cat: Rodaje
+order: 4
+---
+<div class="cols">
+<section class="card">
+  <div class="grid2">
+    <div><label class="f">Ciudad</label><select id="city"></select></div>
+    <div><label class="f">Fecha</label><input type="date" id="date"></div>
+    <div><label class="f">Latitud</label><input type="number" id="lat" step="0.0001" data-save="lat"></div>
+    <div><label class="f">Longitud</label><input type="number" id="lon" step="0.0001" data-save="lon"></div>
+    <div><label class="f">Zona horaria (UTC)</label><select id="tz" data-save="tz"></select></div>
+    <div style="align-self:end"><button class="btn" id="gps" type="button">Usar mi ubicación</button></div>
+  </div>
+  <div class="label" style="margin-top:20px">Tu día de luz</div>
+  <div id="bar" style="position:relative;height:46px;border-radius:12px;overflow:hidden;background:#0b0b10"></div>
+  <div class="row between mono" style="font-size:11px;color:var(--mute);margin-top:4px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  <div class="grid2" style="margin-top:14px"><div><label class="f">Hora a consultar: <b id="tLbl"></b></label><input type="range" id="t" min="0" max="1439" step="1" style="width:100%;accent-color:var(--acc)"></div><div class="kpis"><div class="kpi"><b id="alt">—</b><span>altura del sol</span></div><div class="kpi"><b id="az">—</b><span>dirección (azimut)</span></div></div></div>
+</section>
+<aside class="card" style="position:sticky;top:12px"><div class="label">Horarios (hora local)</div><div id="out"></div><p class="note">Cálculo astronómico con una precisión de unos pocos minutos. Revisa el clima y las nubes: cambian la luz real.</p></aside>
+</div>
+<script>
+const CITIES=[["Quito",-0.1807,-78.4678,-5],["Guayaquil",-2.1894,-79.8891,-5],["Cuenca",-2.9001,-79.0059,-5],["Manta",-0.9677,-80.7089,-5],["Loja",-3.9931,-79.2042,-5],["Ambato",-1.2417,-78.6197,-5],["Galápagos (Pto. Ayora)",-0.743,-90.315,-6],["Bogotá",4.711,-74.0721,-5],["Ciudad de México",19.4326,-99.1332,-6],["Madrid",40.4168,-3.7038,1],["Buenos Aires",-34.6037,-58.3816,-3],["Otra (manual)",0,0,0]];
+$("#city").innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");
+$("#tz").innerHTML=Array.from({length:27},(_,i)=>i-12).map(h=>`<option value="${h}">UTC${h>=0?"+":""}${h}</option>`).join("");
+const rad=Math.PI/180;
+function pos(jd,lat,lon){const n=jd-2451545.0,L=(280.460+0.9856474*n)%360,g=((357.528+0.9856003*n)%360)*rad,lam=(L+1.915*Math.sin(g)+0.020*Math.sin(2*g))*rad,eps=(23.439-0.0000004*n)*rad;
+const dec=Math.asin(Math.sin(eps)*Math.sin(lam)),ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam));
+const gmst=(18.697374558+24.06570982441908*n)%24,lst=(gmst*15+lon)*rad,ha=lst-ra,la=lat*rad;
+const alt=Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha));
+let az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(la)-Math.sin(la)*Math.cos(ha))/rad;az=(az+360)%360;return{alt:alt/rad,az}}
+const jdOf=(y,m,d,minUTC)=>Date.UTC(y,m-1,d,0,minUTC)/86400000+2440587.5;
+function day(lat,lon,tz,y,m,d){const A=[];for(let i=0;i<1440;i++){A.push(pos(jdOf(y,m,d,i-tz*60),lat,lon).alt)}return A}
+function cross(A,th,rising){for(let i=1;i<1440;i++){if(rising?(A[i-1]<th&&A[i]>=th):(A[i-1]>th&&A[i]<=th))return i-1+(th-A[i-1])/(A[i]-A[i-1])}return null}
+const hm=m=>m==null?"—":p2(Math.floor(m/60)%24)+":"+p2(Math.floor(m%60));
+function compute(){const[y,m,d]=$("#date").value.split("-").map(Number),lat=num($("#lat").value),lon=num($("#lon").value),tz=+$("#tz").value,A=day(lat,lon,tz,y,m,d);
+const R={sr:cross(A,-0.833,true),ss:cross(A,-0.833,false),gmEnd:cross(A,6,true),geStart:cross(A,6,false),bmStart:cross(A,-8,true),bmEnd:cross(A,-4,true),beStart:cross(A,-4,false),beEnd:cross(A,-8,false),civM:cross(A,-6,true),civE:cross(A,-6,false)};
+R.gmStart=R.bmEnd;R.geEnd=R.beStart;let mx=-90,mi=0;A.forEach((a,i)=>{if(a>mx){mx=a;mi=i}});R.noon=mi;R.max=mx;return{A,R}}
+function draw(){const{A,R}=compute(),r=R;
+const seg=(a,b,c)=>a==null||b==null?"":`<div style="position:absolute;top:0;bottom:0;left:${a/14.4}%;width:${Math.max(0,(b-a)/14.4)}%;background:${c}"></div>`;
+const hasSun=A.some(a=>a>0);
+$("#bar").innerHTML=(hasSun?seg(r.sr,r.ss,"#4a6fa5"):"")+seg(r.bmStart,r.bmEnd,"#1f3b73")+seg(r.beStart,r.beEnd,"#1f3b73")+seg(r.sr,r.gmEnd,"#d96a1d")+seg(r.geStart,r.ss,"#d96a1d")+`<div id="cur" style="position:absolute;top:0;bottom:0;width:2px;background:#fff;left:${$("#t").value/14.4}%"></div>`;
+const row=(c,n,v)=>`<div class="row between" style="padding:7px 0;border-top:1px solid var(--line)"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:8px"></i>${n}</span><b class="mono">${v}</b></div>`;
+$("#out").innerHTML=row("#1f3b73","Hora azul (mañana)",hm(r.bmStart)+" – "+hm(r.bmEnd))+row("#d96a1d","Hora dorada (mañana)",hm(r.gmStart)+" – "+hm(r.gmEnd))+row("#f5c542","Amanecer",hm(r.sr))+row("#fff","Mediodía solar",hm(r.noon)+" · "+r.max.toFixed(0)+"°")+row("#f5c542","Atardecer",hm(r.ss))+row("#d96a1d","Hora dorada (tarde)",hm(r.geStart)+" – "+hm(r.geEnd))+row("#1f3b73","Hora azul (tarde)",hm(r.beStart)+" – "+hm(r.beEnd))+row("#86868b","Duración del día",r.sr!=null&&r.ss!=null?Math.floor((r.ss-r.sr)/60)+" h "+p2(Math.round((r.ss-r.sr)%60))+" min":"—");
+const t=+$("#t").value,pp=pos(jdOf(...$("#date").value.split("-").map(Number),t-(+$("#tz").value)*60),num($("#lat").value),num($("#lon").value));
+$("#tLbl").textContent=hm(t);$("#alt").textContent=pp.alt.toFixed(1)+"°";$("#az").textContent=pp.az.toFixed(0)+"° "+["N","NE","E","SE","S","SO","O","NO"][Math.round(pp.az/45)%8];
+window.SOL={r,compute}}
+const now=new Date();$("#date").value=now.getFullYear()+"-"+p2(now.getMonth()+1)+"-"+p2(now.getDate());
+autosave();const ci=store.get("city",0);$("#city").value=ci;if(store.get("f.lat",null)===null||ci!=11){const c=CITIES[ci];$("#lat").value=c[1];$("#lon").value=c[2];$("#tz").value=c[3]}
+$("#t").value=store.get("t",1080);
+$("#city").onchange=()=>{const c=CITIES[+$("#city").value];store.set("city",+$("#city").value);if(+$("#city").value!==CITIES.length-1){$("#lat").value=c[1];$("#lon").value=c[2];$("#tz").value=c[3];["lat","lon","tz"].forEach(k=>store.set("f."+k,$("#"+k).value))}draw()};
+["#date","#lat","#lon","#tz"].forEach(s=>$(s).addEventListener("input",draw));$("#t").addEventListener("input",()=>{store.set("t",$("#t").value);draw()});
+$("#gps").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{$("#city").value=CITIES.length-1;$("#lat").value=p.coords.latitude.toFixed(4);$("#lon").value=p.coords.longitude.toFixed(4);$("#tz").value=Math.round(-new Date().getTimezoneOffset()/60);draw()},()=>alert("No pude obtener tu ubicación. Elige una ciudad o escribe las coordenadas."));
+draw();
+</script>

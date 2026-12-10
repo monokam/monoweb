@@ -1,0 +1,46 @@
+---
+slug: almacenamiento
+title: Calculadora de almacenamiento
+desc: Cuántas tarjetas y cuántos discos necesitas, y cuánto tardará la copia. Pon el códec, las horas de grabación y los respaldos.
+cat: Rodaje
+order: 3
+---
+<div class="cols">
+<section class="card">
+  <div class="grid2">
+    <div><label class="f">Formato (aprox.)</label><select id="pre"></select></div>
+    <div><label class="f">Velocidad de grabación (Mbps)</label><input type="number" id="mbps" data-save="mbps" value="100" min="1" step="1"></div>
+    <div><label class="f">Horas de grabación por cámara</label><input type="number" id="hrs" data-save="hrs" value="3" min="0" step="0.25"></div>
+    <div><label class="f">Número de cámaras</label><input type="number" id="cams" data-save="cams" value="1" min="1" step="1"></div>
+    <div><label class="f">Capacidad de cada tarjeta (GB)</label><select id="card" data-save="card"><option>64</option><option>128</option><option selected>256</option><option>512</option><option>1024</option></select></div>
+    <div><label class="f">Copias de seguridad (además del original)</label><select id="copies" data-save="copies"><option value="1">1 (mínimo)</option><option value="2" selected>2 (recomendado)</option><option value="3">3</option></select></div>
+    <div><label class="f">Velocidad de lectura real (MB/s)</label><select id="spd" data-save="spd"><option value="40">Lector lento · 40</option><option value="90" selected>UHS-I · 90</option><option value="180">UHS-II · 180</option><option value="400">CFexpress / SSD · 400</option></select></div>
+    <div><label class="f">Margen libre en discos (%)</label><input type="number" id="slack" data-save="slack" value="20" min="0" step="5"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="ver" data-save="ver" checked> Verificar la copia (la lectura se hace dos veces)</label>
+  <p class="note">Los valores por formato son aproximados. Cambia los Mbps según tu cámara.</p>
+</section>
+<aside class="card" style="position:sticky;top:12px">
+  <div class="label">Resultado</div>
+  <div class="kpis"><div class="kpi big"><b id="rTot">—</b><span>material total</span></div><div class="kpi"><b id="rGbh">—</b><span>por hora y cámara</span></div></div>
+  <div class="kpis" style="margin-top:10px"><div class="kpi"><b id="rCards">—</b><span>tarjetas necesarias</span></div><div class="kpi"><b id="rTime">—</b><span>tiempo de copia por copia</span></div></div>
+  <div class="kpis" style="margin-top:10px"><div class="kpi"><b id="rDisk">—</b><span>espacio en cada disco</span></div><div class="kpi"><b id="rAll">—</b><span>total con respaldos</span></div></div>
+  <p class="note" id="rTxt"></p>
+</aside>
+</div>
+<script>
+const P=[["H.264 / H.265 · 1080p · 50 Mbps",50],["H.264 / H.265 · 4K · 100 Mbps",100],["H.265 · 4K 10 bits · 200 Mbps",200],["H.265 · 4K 120 fps · 280 Mbps",280],["ProRes 422 · 1080p · 117 Mbps",117],["ProRes 422 HQ · 1080p · 176 Mbps",176],["ProRes 422 · 4K · 471 Mbps",471],["ProRes 422 HQ · 4K · 707 Mbps",707],["Personalizado",0]];
+$("#pre").innerHTML=P.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
+autosave();$("#pre").value=store.get("pre",1);
+$("#pre").onchange=()=>{store.set("pre",$("#pre").value);const p=P[+$("#pre").value];if(p[1]){$("#mbps").value=p[1];store.set("f.mbps",p[1])}calc()};
+function dur(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${p2(m)} min`:`${m} min`}
+function calc(){const mbps=num($("#mbps").value),hrs=num($("#hrs").value),cams=Math.max(1,num($("#cams").value)),cap=num($("#card").value),cp=+$("#copies").value,spd=num($("#spd").value),slack=num($("#slack").value);
+const gbh=mbps*3600/8/1000,gb=gbh*hrs*cams,cards=Math.ceil(gb/(cap*0.93)),diskGb=gb*(1+slack/100),all=diskGb*(1+cp);
+const secs=gb*1000/spd*($("#ver").checked?2:1);
+const f=g=>g>=1000?(g/1000).toFixed(2)+" TB":g.toFixed(g>=100?0:1)+" GB";
+$("#rTot").textContent=f(gb);$("#rGbh").textContent=f(gbh);$("#rCards").textContent=cards+(cards===1?" tarjeta":" tarjetas");$("#rTime").textContent=dur(secs);$("#rDisk").textContent=f(diskGb);$("#rAll").textContent=f(all);
+$("#rTxt").textContent=`Lleva ${cards+1} tarjetas por si una falla o se llena antes. Necesitas ${1+cp} copias del material en total (original + ${cp}). La tarjeta no se reutiliza hasta confirmar las copias verificadas.`;
+return{gbh,gb,cards,secs,diskGb,all}}
+["#mbps","#hrs","#cams","#card","#copies","#spd","#slack","#ver"].forEach(s=>$(s).addEventListener("input",calc));
+calc();window.ALM={calc};
+</script>

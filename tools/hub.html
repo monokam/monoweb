@@ -1,0 +1,25 @@
+---
+slug: hub
+title: Herramientas para creadores
+desc: Herramientas gratuitas que le quitan trabajo a productores, fotógrafos y videógrafos: cotizar, contratar, planear, copiar y verificar.
+cat: MONOKAM · Beta gratuita
+---
+<style>
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.tool{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:18px;transition:border-color .15s,transform .15s}
+.tool:hover{border-color:var(--acc);transform:translateY(-2px)}
+.tool b{font:700 17px var(--display);letter-spacing:-.01em}.tool span{color:var(--mute);font-size:14px}.tool i{font:500 11px var(--mono);letter-spacing:1px;color:var(--acc2);text-transform:uppercase;font-style:normal}
+</style>
+<section class="card noprint"><div class="row wrap between"><div class="chips" id="cats"></div><div style="min-width:220px;flex:1;max-width:340px"><input type="text" id="q" placeholder="Buscar herramienta…" autocomplete="off"></div></div></section>
+<section><div class="tools" id="tools"></div><p class="note" id="empty" hidden>No encontré herramientas con esa búsqueda.</p></section>
+<section class="card"><div class="label">MONOKAM Copy</div><h2>Copia tu tarjeta sin perder nada</h2><p class="note" style="margin:0 0 12px">Ordena por producciones, renombra, copia a dos discos y verifica cada archivo.</p><a class="btn primary" href="/apps/copy/">Abrir MONOKAM Copy</a></section>
+<script>
+const TOOLS=__TOOLS__.sort((a,b)=>a.order-b.order);let cat="Todas";
+const cats=["Todas",...new Set(TOOLS.map(t=>t.cat))];
+function render(){const q=$("#q").value.trim().toLowerCase();
+$("#cats").innerHTML=cats.map(c=>`<button type="button" class="${c===cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+$$("#cats button").forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
+const l=TOOLS.filter(t=>(cat==="Todas"||t.cat===cat)&&(!q||(t.title+" "+t.desc+" "+t.cat).toLowerCase().includes(q)));
+$("#tools").innerHTML=l.map(t=>`<a class="tool" href="/herramientas/${t.slug}/"><i>${esc(t.cat)}</i><b>${esc(t.title)}</b><span>${esc(t.desc)}</span></a>`).join("");$("#empty").hidden=l.length>0}
+$("#q").addEventListener("input",render);render();
+</script>

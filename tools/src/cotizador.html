@@ -1,0 +1,64 @@
+---
+slug: cotizador
+title: Cotizador de producción
+desc: Arma una propuesta con días de rodaje, edición, equipo y derechos de uso. Calcula margen, IVA, anticipo y rondas de revisión, e imprime el PDF para tu cliente.
+cat: Negocio
+order: 1
+---
+<div class="cols">
+<section class="card noprint">
+  <div class="grid2">
+    <div><label class="f">Proyecto</label><input type="text" id="proj" data-save="proj" placeholder="Spot institucional 30 s"></div>
+    <div><label class="f">Cliente</label><input type="text" id="cli" data-save="cli" placeholder="Empresa o persona"></div>
+    <div><label class="f">Tu nombre o marca</label><input type="text" id="me" data-save="me" placeholder="MONOKAM"></div>
+    <div><label class="f">Validez de la propuesta (días)</label><input type="number" id="valid" data-save="valid" value="15" min="1"></div>
+  </div>
+  <div class="label" style="margin-top:18px">Conceptos</div>
+  <div style="overflow-x:auto"><table id="tbl"><thead><tr><th>Concepto</th><th style="width:70px">Cant.</th><th style="width:96px">Unidad</th><th style="width:110px">Precio</th><th class="num" style="width:110px">Subtotal</th><th style="width:34px"></th></tr></thead><tbody></tbody></table></div>
+  <div class="actions"><button class="btn sm" id="add" type="button">+ Concepto</button><span class="chips" id="presets"></span></div>
+  <div class="grid3" style="margin-top:18px">
+    <div><label class="f">Margen / utilidad (%)</label><input type="number" id="mar" data-save="mar" value="20" min="0" step="1"></div>
+    <div><label class="f">IVA (%)</label><input type="number" id="iva" data-save="iva" value="15" min="0" step="1"></div>
+    <div><label class="f">Anticipo (%)</label><input type="number" id="ant" data-save="ant" value="50" min="0" max="100" step="5"></div>
+    <div><label class="f">Rondas de revisión incluidas</label><input type="number" id="rev" data-save="rev" value="2" min="0"></div>
+    <div><label class="f">Ronda extra (precio)</label><input type="number" id="revx" data-save="revx" value="60" min="0"></div>
+    <div><label class="f">Moneda</label><select id="cur" data-save="cur"><option>USD</option><option>EUR</option><option>MXN</option><option>COP</option><option>PEN</option></select></div>
+  </div>
+  <label class="f" style="margin-top:14px">Notas y condiciones</label><textarea id="notes" data-save="notes" placeholder="Incluye: ..."></textarea>
+</section>
+<aside class="card noprint" style="position:sticky;top:12px">
+  <div class="label">Resumen</div>
+  <div class="kpis"><div class="kpi"><b id="kSub">—</b><span>costo directo</span></div><div class="kpi"><b id="kMar">—</b><span>utilidad</span></div></div>
+  <div class="kpis" style="margin-top:10px"><div class="kpi"><b id="kIva">—</b><span>IVA</span></div><div class="kpi big"><b id="kTot">—</b><span>total a cobrar</span></div></div>
+  <div class="kpis" style="margin-top:10px"><div class="kpi"><b id="kAnt">—</b><span>anticipo</span></div><div class="kpi"><b id="kSal">—</b><span>saldo contra entrega</span></div></div>
+  <p class="note" id="hint"></p>
+  <div class="actions"><button class="btn primary" id="print" type="button">Imprimir / guardar PDF</button><button class="btn" id="csv" type="button">CSV</button></div>
+</aside>
+</div>
+<section class="doc" id="doc" hidden></section>
+<style>#tbl{min-width:600px}#tbl td:first-child{min-width:220px}#doc[hidden]{display:none!important}@media print{#doc{display:block!important}}</style>
+<script>
+const PRE=[["Día de rodaje (equipo básico)",1,"día",350],["Operador de cámara",1,"día",150],["Edición y corrección de color",2,"día",120],["Locución / voz en off",1,"serv.",80],["Música con licencia",1,"serv.",60],["Dron",1,"día",180],["Derechos de uso (1 año)",1,"serv.",200],["Transporte y viáticos",1,"serv.",60]];
+let rows=store.get("rows",[{id:uid(),n:"Día de rodaje (equipo básico)",q:1,u:"día",p:350},{id:uid(),n:"Edición y corrección de color",q:2,u:"día",p:120}]);
+autosave();
+$("#presets").innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">+ ${esc(p[0])}</button>`).join("");
+$$("#presets button").forEach(b=>b.onclick=()=>{const p=PRE[+b.dataset.i];rows.push({id:uid(),n:p[0],q:p[1],u:p[2],p:p[3]});draw()});
+$("#add").onclick=()=>{rows.push({id:uid(),n:"",q:1,u:"serv.",p:0});draw()};
+function calc(){const c=$("#cur").value,sub=rows.reduce((a,r)=>a+num(r.q)*num(r.p),0),mar=sub*num($("#mar").value)/100,base=sub+mar,iva=base*num($("#iva").value)/100,tot=base+iva,ant=tot*num($("#ant").value)/100;return{c,sub,mar,base,iva,tot,ant,sal:tot-ant}}
+function draw(){store.set("rows",rows);
+$("#tbl tbody").innerHTML=rows.map((r,i)=>`<tr><td><input type="text" data-i="${i}" data-k="n" value="${esc(r.n)}" placeholder="Concepto"></td><td><input type="number" data-i="${i}" data-k="q" value="${esc(r.q)}" min="0" step="0.5"></td><td><input type="text" data-i="${i}" data-k="u" value="${esc(r.u)}"></td><td><input type="number" data-i="${i}" data-k="p" value="${esc(r.p)}" min="0" step="1"></td><td class="num">${money(num(r.q)*num(r.p),$("#cur").value)}</td><td><button class="x" data-del="${i}" type="button" aria-label="Quitar">×</button></td></tr>`).join("");
+$$("#tbl input").forEach(el=>el.oninput=()=>{rows[+el.dataset.i][el.dataset.k]=el.value;store.set("rows",rows);sum();if(el.dataset.k!=="n"&&el.dataset.k!=="u"){el.closest("tr").querySelector(".num").textContent=money(num(rows[+el.dataset.i].q)*num(rows[+el.dataset.i].p),$("#cur").value)}});
+$$("#tbl [data-del]").forEach(b=>b.onclick=()=>{rows.splice(+b.dataset.del,1);draw()});sum()}
+function sum(){const t=calc(),m=x=>money(x,t.c);$("#kSub").textContent=m(t.sub);$("#kMar").textContent=m(t.mar);$("#kIva").textContent=m(t.iva);$("#kTot").textContent=m(t.tot);$("#kAnt").textContent=m(t.ant);$("#kSal").textContent=m(t.sal);
+$("#hint").textContent=num($("#rev").value)>=0?`Incluye ${num($("#rev").value)} ${num($("#rev").value)===1?"ronda":"rondas"} de revisión; cada ronda extra se cobra a ${m(num($("#revx").value))}.`:"";buildDoc(t)}
+function buildDoc(t){const m=x=>money(x,t.c),today=new Date().toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"});
+$("#doc").innerHTML=`<h2 style="margin-top:0">Propuesta${$("#proj").value?": "+esc($("#proj").value):""}</h2><p><b>${esc($("#me").value||"—")}</b> · ${today}<br>Para: <b>${esc($("#cli").value||"—")}</b> · Válida por ${esc($("#valid").value)} días</p>
+<table><thead><tr><th>Concepto</th><th>Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th></tr></thead><tbody>${rows.filter(r=>r.n||num(r.p)).map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.q)} ${esc(r.u)}</td><td class="num">${m(num(r.p))}</td><td class="num">${m(num(r.q)*num(r.p))}</td></tr>`).join("")}</tbody></table>
+<table style="margin-top:12px;max-width:340px;margin-left:auto"><tr><td>Subtotal</td><td class="num">${m(t.base)}</td></tr><tr><td>IVA ${esc($("#iva").value)}%</td><td class="num">${m(t.iva)}</td></tr><tr><td><b>Total</b></td><td class="num"><b>${m(t.tot)}</b></td></tr><tr><td>Anticipo ${esc($("#ant").value)}% (para reservar fecha)</td><td class="num">${m(t.ant)}</td></tr><tr><td>Saldo contra entrega final</td><td class="num">${m(t.sal)}</td></tr></table>
+<h3>Condiciones</h3><ul><li>Incluye ${num($("#rev").value)} ${num($("#rev").value)===1?"ronda":"rondas"} de revisión. Cada ronda adicional: ${m(num($("#revx").value))}.</li><li>El saldo se paga antes de entregar los archivos finales.</li>${$("#notes").value?`<li>${esc($("#notes").value).replace(/\n/g,"</li><li>")}</li>`:""}</ul>`}
+["#mar","#iva","#ant","#rev","#revx","#proj","#cli","#me","#valid","#notes"].forEach(s=>$(s).addEventListener("input",sum));$("#cur").addEventListener("change",draw);
+$("#print").onclick=()=>{$("#doc").hidden=false;window.print();$("#doc").hidden=true};
+$("#csv").onclick=()=>{const t=calc();download("cotizacion.csv",["concepto,cantidad,unidad,precio,subtotal",...rows.map(r=>[r.n,r.q,r.u,r.p,num(r.q)*num(r.p)].map(csvEsc).join(",")),"",`total,,,,${t.tot.toFixed(2)}`].join("\n"),"text/csv")};
+draw();
+window.COT={calc,rows:()=>rows};
+</script>
