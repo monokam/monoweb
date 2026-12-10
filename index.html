@@ -27,7 +27,7 @@ body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 var(--body);-webki
 
 /* fondo: fotos de producción, 20 % */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#000;pointer-events:none}
-.bgi{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 2.2s ease;transform:scale(1.02);will-change:opacity,transform}
+.bgi{position:absolute;inset:-8%;filter:blur(16px) saturate(1.1);background-size:cover;background-position:center;opacity:0;transition:opacity 2.2s ease;transform:scale(1.02);will-change:opacity,transform}
 .bgi.on{opacity:.2;animation:kb 16s ease-out forwards}
 @keyframes kb{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(-1.2%,-1%,0)}}
 .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(1100px 600px at 50% -120px,rgba(217,106,29,.16),transparent 70%),linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.4) 90%)}
@@ -129,6 +129,23 @@ h2{font:700 24px/1.15 var(--display);letter-spacing:-.02em;margin:0}
 .qchips button{font:500 12.5px var(--body);color:var(--mute);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
 .qchips button:hover{color:var(--ink);border-color:var(--acc)}
 
+
+/* modos */
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.mode{font:600 14px var(--body);color:var(--ink);background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;text-align:left;min-height:44px;line-height:1.25}
+.mode small{display:block;font:400 11.5px var(--body);color:var(--mute);margin-top:2px}
+.mode.on{border-color:var(--acc);background:rgba(217,106,29,.16)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.sw span b{display:block;font-weight:600;font-size:15px}.sw span small{color:var(--mute);font-size:12.5px}
+.sw input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);position:relative;flex:none;transition:background .2s;cursor:pointer}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked{background:var(--acc);border-color:var(--acc)}.sw input:checked::after{transform:translateX(18px)}
+.ex{font:12.5px var(--mono);color:var(--mute);margin:8px 0 0;word-break:break-all}.ex b{color:var(--acc2);font-weight:500}
+.promo{border:1px solid rgba(217,106,29,.45);background:linear-gradient(135deg,rgba(217,106,29,.18),rgba(217,106,29,.04))}
+.hit{padding:10px 0;border-top:1px solid var(--line);font-size:14px}.hit b{display:block;font-weight:600;word-break:break-all}.hit span{font:12px var(--mono);color:var(--mute);word-break:break-all}
+.topnav{display:flex;gap:14px;align-items:center}
+.linkbtn{background:none;border:0;color:var(--mute);font:500 12px var(--mono);letter-spacing:.8px;cursor:pointer;padding:6px 0}.linkbtn:hover{color:var(--ink)}
+
 /* ajustes */
 details.card{padding:0}
 details.card>summary{list-style:none;cursor:pointer;padding:16px 22px;font-weight:600;display:flex;justify-content:space-between;align-items:center;min-height:52px}
@@ -172,7 +189,7 @@ td input{padding:7px 9px;min-height:36px}
 </head>
 <body>
 <div class="bg" id="bg" aria-hidden="true"></div>
-<header class="top"><a class="brand" href="/apps/">MONOKAM<small>COPY</small></a><span class="ver">v1</span></header>
+<header class="top"><a class="brand" href="/apps/">MONOKAM<small>COPY</small></a><div class="topnav"><button class="linkbtn" id="btnHist" type="button">HISTORIAL</button><span class="ver">v1</span></div></header>
 <main>
   <div class="banner" id="noapi" role="alert">Este navegador no puede conectar carpetas. Abre MONOKAM Copy en <b>Google Chrome</b> o <b>Microsoft Edge</b>, en una computadora.</div>
 
@@ -206,6 +223,24 @@ td input{padding:7px 9px;min-height:36px}
       </div>
       <p class="note" id="preInfo"></p>
     </section>
+    <section class="card" id="modeCard">
+      <div class="label">¿Qué hiciste hoy?</div>
+      <div class="modes" id="modes">
+        <button class="mode" type="button" data-m="foto">Fotógrafo<small>Producto, alimentos, retrato</small></button>
+        <button class="mode" type="button" data-m="evento">Cobertura de evento<small>Por franjas de horas</small></button>
+        <button class="mode" type="button" data-m="film">Filmmaker<small>Producción de video</small></button>
+        <button class="mode" type="button" data-m="resp">Respaldo de agencia<small>Tal cual, sin renombrar</small></button>
+        <button class="mode" type="button" data-m="custom">Personalizado<small>Tú decides</small></button>
+      </div>
+      <div class="grid2" style="margin-top:12px">
+        <div><label class="f" for="project">Proyecto / cliente</label><input type="text" id="project" placeholder="Se usa el nombre de la tarjeta"></div>
+        <div><label class="f" for="author">Fotógrafo / productor</label><input type="text" id="author" placeholder="Tu nombre"></div>
+        <div><label class="f" for="agency">Agencia</label><input type="text" id="agency" placeholder="Opcional"></div>
+      </div>
+      <label class="sw" style="margin-top:12px"><span><b>Renombrar archivos</b><small>Con autor, agencia, proyecto y fecha</small></span><input type="checkbox" id="rename"></label>
+      <div id="tplBox" hidden><label class="f" for="tpl">Formato del nombre</label><input type="text" id="tpl" spellcheck="false"><p class="ex" id="tplEx"></p><p class="ex" style="margin-top:2px">Usa {autor} {agencia} {proyecto} {sesion} {fecha} {hora} {n} {orig}</p></div>
+      <label class="sw"><span><b>Separar por tipo</b><small>VIDEOS, FOTOS, RAW, AUDIO</small></span><input type="checkbox" id="byType"></label>
+    </section>
     <section class="card" id="prods">
       <div class="row between" style="align-items:flex-start;gap:14px"><div><div class="label">Producciones detectadas</div><p class="note" style="margin:2px 0 0" id="prodHint"></p></div>
         <div style="min-width:120px"><label class="f" for="gap" style="margin-top:0">Pausa que separa</label><select id="gap"><option value="1">1 hora</option><option value="2">2 horas</option><option value="3">3 horas</option><option value="6">6 horas</option><option value="12">12 horas</option></select></div></div>
@@ -217,15 +252,23 @@ td input{padding:7px 9px;min-height:36px}
       <summary>Ajustes</summary>
       <div class="inner">
         <div class="grid2">
-          <div><label class="f" for="project">Nombre del proyecto (carpeta)</label><input type="text" id="project" placeholder="Se usa el nombre de la tarjeta"></div>
           <div><label class="f" for="conc">Archivos a la vez</label><select id="conc"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
         </div>
-        <label class="chk"><input type="checkbox" id="byType" checked> Separar por tipo: VIDEOS, FOTOS, RAW, AUDIO</label>
         <label class="chk"><input type="checkbox" id="verify" checked> Verificar cada archivo (más seguro, algo más lento)</label>
         <label class="chk"><input type="checkbox" id="proxy"> Incluir miniaturas y proxys de la cámara</label>
         <label class="chk"><input type="checkbox" id="auto" checked> Empezar a copiar automáticamente</label>
       </div>
     </details>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div id="v-hist" hidden style="display:grid;gap:14px">
+    <section class="card">
+      <div class="row between"><div><div class="label">Historial</div><h2>¿Dónde quedó?</h2></div><button class="btn sm" id="btnHistBack">Volver</button></div>
+      <label class="f" for="q">Busca por archivo, producción, proyecto, autor o agencia</label>
+      <input type="text" id="q" placeholder="Ej. IMG_0412, entrevista, boda…" autocomplete="off">
+      <p class="note" id="histInfo"></p><div id="histRes"></div>
+    </section>
   </div>
 
   <!-- 3 · COPIANDO -->
@@ -251,6 +294,8 @@ td input{padding:7px 9px;min-height:36px}
       <p class="lead" id="doneSub" style="margin:10px auto 0;font-size:16px"></p>
       <div class="actions"><button class="btn primary" id="btnCsv">Descargar manifiesto</button><button class="btn" id="btnRetry" hidden>Reintentar los que fallaron</button><button class="btn" id="btnNew">Otra tarjeta</button></div>
       <p class="fine" id="doneNote"></p>
+      <div class="card promo" id="promo" style="margin-top:18px;text-align:left"><b style="font-size:16px">¿Quieres que lo editemos?</b><p class="note" style="margin:4px 0 12px">Mándanos tu material y MONOKAM Edit lo deja listo.</p><a class="btn primary" href="https://monokam.com/" target="_blank" rel="noopener">Conocer MONOKAM Edit</a></div>
+
     </section>
   </div>
 
@@ -311,7 +356,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem("mc." + k); ret
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function show(v) {
-  for (const id of ["idle", "ready", "copy", "done"]) $("#v-" + id).hidden = id !== v;
+  for (const id of ["idle", "ready", "copy", "done", "hist"]) $("#v-" + id).hidden = id !== v;
   $("#logbox").hidden = v === "idle"; state.view = v;
   if (v !== "copy") document.title = "MONOKAM Copy · Copia tus tarjetas SD sin perder nada";
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -323,7 +368,7 @@ function log(msg, cls) {
 }
 
 /* ajustes recordados */
-for (const [id, def, prop] of [["#gap", "6", "value"], ["#conc", "2", "value"], ["#byType", true, "checked"], ["#verify", true, "checked"], ["#proxy", false, "checked"], ["#auto", true, "checked"]]) {
+for (const [id, def, prop] of [["#gap", "6", "value"], ["#conc", "2", "value"], ["#byType", true, "checked"], ["#verify", true, "checked"], ["#proxy", false, "checked"], ["#auto", true, "checked"], ["#author", "", "value"], ["#agency", "", "value"], ["#rename", false, "checked"], ["#tpl", "{autor}_{proyecto}_{fecha}_{n}", "value"]]) {
   const el = $(id); el[prop] = store.get(id, def); el.addEventListener("change", () => store.set(id, el[prop]));
 }
 
@@ -525,7 +570,8 @@ async function pickName(dir, name, size) {
 async function gate() { while (state.paused && !state.cancel) await sleep(150); if (state.cancel) throw new Cancelled(); }
 
 async function runCopy(retry) {
-  if (!retry) rememberNames();
+  if (!retry) { rememberNames(); assignSeq(); }
+  const hist = state.hist = retry && state.hist ? state.hist : [];
   const dests = state.dests.map((h, i) => h && { h, label: "ABCD"[i] }).filter(Boolean), nd = dests.length;
   const project = sanitize($("#project").value) || sanitize(state.srcName) || "SIN-PROYECTO";
   const byType = $("#byType").checked, verify = $("#verify").checked, conc = +$("#conc").value;
@@ -541,7 +587,7 @@ async function runCopy(retry) {
     const { s, si, f } = t, file = await f.handle.getFile(), parts = [project, sanitize(s.name) || "SESION", ...(byType ? [f.type] : [])];
     run.cur = f.path;
     const tg = [];
-    for (const d of dests) { const dir = await getDir(d.h, parts), pk = await pickName(dir, f.name, file.size); tg.push({ d, dir, name: pk.name, skip: pk.skip, ok: true, err: "" }); }
+    for (const d of dests) { const dir = await getDir(d.h, parts), pk = await pickName(dir, mkName(f, s, f.seq || 1), file.size); tg.push({ d, dir, name: pk.name, skip: pk.skip, ok: true, err: "" }); }
     const live = tg.filter(x => !x.skip);
     for (const x of tg.filter(x => x.skip)) state.manifest.push([s.name, f.type, f.path, x.d.label, x.name, file.size, "", "OMITIDO (ya existe)"]);
     if (!live.length) { res.nSkip++; bump(file.size * mult, si); prog[si].done++; run.finished++; return; }
@@ -581,6 +627,7 @@ async function runCopy(retry) {
       }
       if (!x.ok) { bad = true; log("✗ " + f.path + " → " + x.d.label + ": " + status, "err"); }
       state.manifest.push([s.name, f.type, f.path, x.d.label, x.name, file.size, hex8(crc), status]);
+      if (x.ok && x.d.label === dests[0].label) hist.push({ n: x.name, o: f.path, s: s.name, t: f.type });
     }
     if (bad) { res.nErr++; state.failed.push(t); } else { res.nOk++; res.bytes += file.size; }
     prog[si].done++; run.finished++;
@@ -644,7 +691,7 @@ async function start(retry) {
     if (retry) state.manifest = state.manifest.filter(r => !(String(r[7]).startsWith("ERROR") && retry.some(t => t.f.path === r[2])));
     const res = await runCopy(retry);
     clearInterval(ticker); state.run.processed = state.run.weight; renderLive();
-    await writeManifests(res); finish(res, Math.round((Date.now() - t0) / 1000));
+    await writeManifests(res); try { await saveHistory(res, state.hist || []); } catch (e) { } finish(res, Math.round((Date.now() - t0) / 1000));
   } catch (e) {
     clearInterval(ticker);
     log(e instanceof Cancelled ? "Copia cancelada. Los archivos a medias se borraron; los ya terminados quedan en el destino." : "Error: " + e.message, e instanceof Cancelled ? "warn" : "err");
@@ -688,6 +735,60 @@ function maybeAutoStart() {
   tick(); autoTimer = setInterval(() => { n--; if (n <= 0) { cancelAuto(); start(); } else tick(); }, 1000);
 }
 
+
+/* ============ modos de copia ============ */
+const MODES = {
+  foto: { gap: "6", byType: true, rename: true, tpl: "{autor}_{proyecto}_{fecha}_{n}" },
+  evento: { gap: "3", byType: true, rename: true, tpl: "{agencia}_{proyecto}_{fecha}_{hora}_{n}" },
+  film: { gap: "12", byType: true, rename: false, tpl: "{proyecto}_{sesion}_{n}" },
+  resp: { gap: "24", byType: false, rename: false, tpl: "{orig}" },
+  custom: null
+};
+const mkName = (f, s, seq) => {
+  if (!$("#rename").checked) return f.name;
+  const i = f.name.lastIndexOf("."), ext = i < 0 ? "" : f.name.slice(i), base = i < 0 ? f.name : f.name.slice(0, i), d = new Date(f.mtime);
+  const proj = sanitize($("#project").value) || sanitize(state.srcName) || "SIN-PROYECTO";
+  const map = { autor: $("#author").value, agencia: $("#agency").value, proyecto: proj, sesion: sanitize(s.label || "") || "S" + s.idx, fecha: dayKey(f.mtime).replace(/-/g, ""), hora: p2(d.getHours()) + p2(d.getMinutes()), n: String(seq).padStart(4, "0"), orig: base };
+  let out = ($("#tpl").value || "{orig}_{n}").replace(/\{(\w+)\}/g, (_, k) => map[k] ?? "");
+  out = sanitize(out).replace(/\s+/g, "-").replace(/[_\- ]{2,}/g, "_").replace(/^[_\- ]+|[_\- ]+$/g, "");
+  return (out || base) + ext;
+};
+function assignSeq() { state.sessions.forEach(s => { const c = {}; [...s.files].sort((a, b) => a.mtime - b.mtime || a.name.localeCompare(b.name)).forEach(f => { c[f.type] = (c[f.type] || 0) + 1; f.seq = c[f.type]; }); }); }
+function updateTpl() {
+  $("#tplBox").hidden = !$("#rename").checked;
+  const s = state.sessions[0]; if (s && s.files[0] && $("#rename").checked) { assignSeq(); $("#tplEx").innerHTML = "Ejemplo: <b>" + esc(s.files[0].name) + "</b> → <b>" + esc(mkName(s.files[0], s, s.files[0].seq)) + "</b>"; }
+}
+function setMode(m, apply) {
+  store.set("mode", m); document.querySelectorAll("#modes .mode").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  const c = MODES[m]; if (apply && c) { $("#gap").value = c.gap; $("#byType").checked = c.byType; $("#rename").checked = c.rename; $("#tpl").value = c.tpl; for (const id of ["#gap", "#byType", "#rename", "#tpl"]) { const el = $(id); store.set(id, el.type === "checkbox" ? el.checked : el.value); } if (state.view === "ready") { cancelAuto(); refresh(); } }
+  updateTpl();
+}
+document.querySelectorAll("#modes .mode").forEach(b => b.onclick = () => setMode(b.dataset.m, true));
+["#rename", "#tpl", "#author", "#agency", "#project", "#byType"].forEach(id => $(id).addEventListener("input", () => { if (id !== "#project" && id !== "#author" && id !== "#agency") setMode("custom", false); else updateTpl(); cancelAuto(); }));
+$("#rename").addEventListener("change", () => { setMode("custom", false); });
+setMode(store.get("mode", "foto"), false);
+
+/* ============ historial (IndexedDB) ============ */
+async function saveHistory(res, entries) {
+  const all = (await idbGet("hist")) || [];
+  all.unshift({ at: Date.now(), project: res.project, author: $("#author").value, agency: $("#agency").value, card: state.srcName, dests: res.dests.map(d => d.h.name), n: res.nOk, bytes: res.bytes, files: entries });
+  let tot = 0; const keep = []; for (const r of all) { tot += r.files.length; if (tot > 60000 && keep.length) break; keep.push(r); }
+  await idbSet("hist", keep);
+}
+async function openHist() {
+  show("hist"); const all = (await idbGet("hist")) || [], q = $("#q");
+  const run = () => {
+    const t = q.value.trim().toLowerCase(), out = [];
+    for (const r of all) for (const f of r.files) { if (!t || (f.n + " " + f.o + " " + f.s + " " + r.project + " " + r.author + " " + r.agency + " " + r.card).toLowerCase().includes(t)) { out.push([r, f]); if (out.length >= 80) break; } if (out.length >= 80) break; }
+    $("#histInfo").textContent = all.length ? (t ? out.length + (out.length >= 80 ? "+" : "") + " resultados" : all.length + " copias guardadas en este navegador. Escribe para buscar.") : "Aún no hay copias. Cuando termines una, aparecerá aquí.";
+    $("#histRes").innerHTML = (t ? out : all.slice(0, 20).map(r => [r, null])).map(([r, f]) => f
+      ? `<div class="hit"><b>${esc(f.n)}</b><span>${esc(r.dests.join(" + "))} / ${esc(r.project)} / ${esc(f.s)} / ${esc(f.t)}<br>Original: ${esc(f.o)} · tarjeta ${esc(r.card)} · ${esc(new Date(r.at).toLocaleString("es"))}</span></div>`
+      : `<div class="hit"><b>${esc(r.project)} · ${r.n} archivos</b><span>${esc(new Date(r.at).toLocaleString("es"))} · tarjeta ${esc(r.card)} · ${esc(r.dests.join(" + "))}${r.author ? " · " + esc(r.author) : ""}${r.agency ? " · " + esc(r.agency) : ""}</span></div>`).join("");
+  };
+  q.oninput = run; run(); q.focus();
+}
+$("#btnHist").onclick = () => { if (!state.running) openHist(); };
+$("#btnHistBack").onclick = () => show(state.files.length ? "ready" : "idle");
 
 /* fondo rotativo con fotos de producción (20 % de opacidad) */
 (function () {
