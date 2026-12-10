@@ -2,113 +2,220 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MONOKAM Copy · Copia tus tarjetas SD sin perder nada</title>
 <meta name="description" content="MONOKAM Copy: copia tarjetas SD a uno o dos destinos, ordenadas por sesión y verificadas archivo por archivo. Gratis, en tu navegador.">
 <link rel="canonical" href="https://monokam.com/apps/copy/">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap">
 <style>
-:root{--bg:#0a0a0a;--card:#121212;--ink:#f3f1ee;--mute:#8f8c87;--line:#ffffff1c;--acc:#d96a1d;--acc-ink:#0a0a0a;--ok:#4cc38a;--warn:#e0a24a;--err:#ff7b72;--bar:#ffffff14;--display:'Poppins',sans-serif;--body:'Plus Jakarta Sans',sans-serif;--mono:'DM Mono',monospace;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
-header{padding:20px 16px 8px;max-width:980px;margin:0 auto}
-h1{margin:0;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.4px}
-h1 a{color:inherit;text-decoration:none}
-h1 small{font-family:var(--mono)}
-.card h2{font-family:var(--display)}
-h1 small{font-weight:500;color:var(--mute);font-size:13px;margin-left:8px}
-main{max-width:980px;margin:0 auto;padding:8px 16px 60px;display:grid;gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.card h2{margin:0 0 4px;font-size:16px}
-.card h2 span{display:inline-block;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:var(--acc-ink);text-align:center;font-size:12px;line-height:22px;margin-right:8px}
-.hint{color:var(--mute);font-size:13px;margin:0 0 12px}
-button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:9px;cursor:pointer;min-height:44px}
-button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-input[type=text],input[type=number],select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
-label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
-.grow{flex:1 1 220px}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--bar);font-size:12.5px;margin:2px 6px 2px 0}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
-.banner{border:1px solid var(--err);color:var(--err);border-radius:10px;padding:12px 14px;display:none}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
-td input{width:100%}
-.bar{height:10px;background:var(--bar);border-radius:6px;overflow:hidden}
-.bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
-#log{font:12.5px/1.5 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;height:190px;overflow:auto;white-space:pre-wrap}
-.dest{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.dest>div{border:1px dashed var(--line);border-radius:10px;padding:12px}
-.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin:0}
-.chk input{width:18px;height:18px}
-.disabled{opacity:.5;pointer-events:none}
-summary{cursor:pointer;min-height:32px}
-.sum{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0}
-.sum b{font-size:20px;display:block}
+:root{
+  --bg:#000;--ink:#f5f5f7;--mute:#86868b;--faint:#58585d;
+  --glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--line:rgba(255,255,255,.10);
+  --acc:#d96a1d;--acc2:#f08a3e;--on-acc:#0a0a0a;
+  --ok:#30d158;--warn:#ffb340;--err:#ff6961;
+  --display:'Poppins',-apple-system,sans-serif;--body:'Plus Jakarta Sans',-apple-system,sans-serif;--mono:'DM Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(900px 520px at 50% -140px,rgba(217,106,29,.20),transparent 70%),var(--bg)}
+.top{max-width:760px;margin:0 auto;padding:22px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.brand{font:800 15px var(--display);letter-spacing:.2px;color:var(--ink);text-decoration:none}
+.brand small{font:500 11px var(--mono);color:var(--mute);margin-left:6px;letter-spacing:.8px}
+.ver{font:500 11px var(--mono);color:var(--faint)}
+main{max-width:760px;margin:0 auto;padding:18px 20px 80px;display:grid;gap:14px}
+
+/* tipografía */
+.eyebrow{font:500 12px var(--mono);letter-spacing:1.6px;color:var(--acc2);text-transform:uppercase}
+h1{font:800 clamp(38px,8vw,60px)/1.04 var(--display);letter-spacing:-.035em;margin:10px 0 14px}
+h2{font:700 24px/1.15 var(--display);letter-spacing:-.02em;margin:0}
+.lead{font-size:18px;color:var(--mute);max-width:520px;margin:0 auto 26px}
+.label{font:500 11.5px var(--mono);letter-spacing:1.2px;color:var(--mute);text-transform:uppercase;margin-bottom:8px}
+.fine{font-size:13px;color:var(--faint);margin:14px 0 0}
+.center{text-align:center}
+.grad{background:linear-gradient(90deg,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* tarjetas */
+.card{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:22px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.stage{padding:54px 22px 40px}
+
+/* botones */
+.btn{font:600 15px var(--body);color:var(--ink);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:11px 20px;min-height:44px;cursor:pointer;transition:transform .12s,background .15s,opacity .15s}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,var(--acc2),var(--acc));color:var(--on-acc);border-color:transparent;font-weight:700}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.xl{font-size:17px;padding:15px 34px;min-height:54px}
+.btn.sm{padding:7px 14px;min-height:36px;font-size:13.5px}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--err)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+
+/* tarjeta leída */
+.row{display:flex;gap:12px;align-items:center}
+.between{justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{background:var(--glass2);border-radius:999px;padding:6px 13px;font-size:13.5px}
+.chip b{font-weight:600}.chip.warn{color:var(--warn)}
+.meta{color:var(--mute);font-size:14px}
+
+/* destinos */
+.slots{display:grid;gap:10px}
+.slot{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px dashed var(--line);border-radius:18px;transition:border-color .2s,background .2s}
+.slot.on{border:1px solid rgba(48,209,88,.45);background:rgba(48,209,88,.06)}
+.slot-ic{width:38px;height:38px;border-radius:12px;background:var(--glass2);display:grid;place-items:center;font:700 15px var(--display);flex:none}
+.slot.on .slot-ic{background:var(--ok);color:#04210f}
+.slot-tx{flex:1;min-width:0}
+.slot-tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-tx small{color:var(--mute);font-size:12.5px}
+.slot .btn{flex:none}
+
+/* progreso */
+.ringwrap{position:relative;width:240px;height:240px;margin:6px auto 4px}
+.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--glass2);stroke-width:10}
+.ring-fg{fill:none;stroke:url(#g);stroke-width:10;stroke-linecap:round;stroke-dasharray:603.19;stroke-dashoffset:603.19;transition:stroke-dashoffset .35s ease}
+.ringtx{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringtx b{font:800 54px/1 var(--display);letter-spacing:-.04em}
+.ringtx span{font:500 12px var(--mono);color:var(--mute);margin-top:6px;letter-spacing:.6px}
+.stage-t{font:600 17px var(--body);margin-top:8px}
+.cur{font:12.5px var(--mono);color:var(--mute);height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.stats{display:flex;justify-content:center;gap:34px;margin-top:16px}
+.stats div{text-align:center}.stats b{display:block;font:700 20px var(--display);letter-spacing:-.02em}.stats span{font-size:12px;color:var(--mute)}
+.srow{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.srow:first-of-type{border-top:0}
+.srow .n{font-weight:600}.srow .c{color:var(--mute);font:12.5px var(--mono)}
+.mini{grid-column:1/-1;height:5px;border-radius:3px;background:var(--glass2);overflow:hidden}
+.mini i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.mini.ok i{background:var(--ok)}
+
+/* listo */
+.check{width:84px;height:84px;margin:4px auto 14px;border-radius:50%;background:rgba(48,209,88,.14);display:grid;place-items:center}
+.check.bad{background:rgba(255,105,97,.14)}
+.check svg{width:40px;height:40px;stroke:var(--ok);fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.check.bad svg{stroke:var(--err)}
+
+/* ajustes */
+details.card{padding:0}
+details.card>summary{list-style:none;cursor:pointer;padding:16px 22px;font-weight:600;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"›";font-size:22px;color:var(--mute);transform:rotate(90deg);transition:transform .2s}
+details.card[open]>summary::after{transform:rotate(-90deg)}
+.inner{padding:0 22px 22px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label.f{display:block;font-size:12.5px;color:var(--mute);margin-bottom:5px}
+input[type=text],input[type=number],select{width:100%;font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+.chk{display:flex;gap:10px;align-items:center;margin:10px 0 0;font-size:14.5px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:16px}
+th{font:500 11px var(--mono);letter-spacing:1px;color:var(--mute);text-align:left;padding:6px 6px;text-transform:uppercase}
+td{padding:6px 6px;border-top:1px solid var(--line);color:var(--mute)}
+td:first-child{color:var(--ink);min-width:150px}
+td input{padding:7px 9px;min-height:36px}
+#log{font:12px/1.55 var(--mono);color:var(--mute);max-height:220px;overflow:auto;white-space:pre-wrap;padding:0 22px 20px}
+#log .err{color:var(--err)}#log .warn{color:var(--warn)}#log .ok{color:var(--ok)}
+.banner{border:1px solid rgba(255,105,97,.5);background:rgba(255,105,97,.08);color:var(--err);border-radius:16px;padding:14px 16px;display:none}
+.note{font-size:13px;color:var(--mute);margin:12px 2px 0}
+.countdown{text-align:center;color:var(--mute);font-size:14.5px;min-height:24px}
+.countdown b{color:var(--acc2)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;list-style:none;padding:0;margin:40px 0 0;text-align:left}
+.feat li{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px 16px;font-size:14px;color:var(--mute)}
+.feat b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1><a href="/apps/">MONOKAM</a> <small>COPY · v1</small></h1>
-  <p class="hint">Conecta la tarjeta, elige dónde guardar y listo: la app ordena, copia y verifica sola. Todo ocurre en tu computadora; nada se sube a internet.</p>
-</header>
+<header class="top"><a class="brand" href="/apps/">MONOKAM<small>COPY</small></a><span class="ver">v1</span></header>
 <main>
-  <div class="banner" id="noapi" role="alert">Este navegador no permite conectar carpetas. Abre esta página en <b>Google Chrome</b> o <b>Microsoft Edge</b> en una computadora.</div>
+  <div class="banner" id="noapi" role="alert">Este navegador no puede conectar carpetas. Abre MONOKAM Copy en <b>Google Chrome</b> o <b>Microsoft Edge</b>, en una computadora.</div>
 
-  <section class="card" id="c1">
-    <h2><span>1</span>Tu tarjeta</h2>
-    <p class="hint">Inserta la tarjeta SD y pulsa el botón. Solo se lee: tu tarjeta nunca se modifica.</p>
-    <div class="row"><button class="primary" id="btnSrc">Conectar tarjeta…</button><span id="srcName" class="hint"></span></div>
-    <div id="srcSum" style="margin-top:10px"></div>
+  <!-- 1 · INICIO -->
+  <section class="card stage center" id="v-idle">
+    <div class="eyebrow">Copia de tarjetas SD</div>
+    <h1>Copia tu tarjeta.<br><span class="grad">Sin perder nada.</span></h1>
+    <p class="lead">Ordena por sesión, guarda en dos lugares a la vez y verifica cada archivo. Todo automático.</p>
+    <button class="btn primary xl" id="btnSrc">Conectar tarjeta</button>
+    <p class="fine">Solo lectura · Todo ocurre en tu computadora, nada se sube a internet</p>
+    <ul class="feat">
+      <li><b>Sesiones automáticas</b>Agrupa por fecha y hora de grabación.</li>
+      <li><b>Doble destino</b>Disco de trabajo y respaldo al mismo tiempo.</li>
+      <li><b>Verificado</b>Compara cada archivo con CRC32 antes de decirte «listo».</li>
+    </ul>
   </section>
 
-  <details class="card disabled" id="c2">
-    <summary><b>Opciones avanzadas</b> <span class="hint">(nombre del proyecto, sesiones, verificación)</span></summary>
-    <p class="hint" style="margin-top:10px">Las sesiones se arman solas: un archivo nuevo empieza otra sesión cuando pasa más tiempo que el intervalo.</p>
-    <div class="row">
-      <div class="grow"><label for="project">Proyecto / cliente</label><input type="text" id="project" placeholder="Ej. CLINICA RENDON" style="width:100%"></div>
-      <div><label for="gap">Intervalo entre sesiones (horas)</label><input type="number" id="gap" value="6" min="0.25" max="72" step="0.25" style="width:150px"></div>
-      <div><label for="conc">Copias a la vez</label><select id="conc"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <label class="chk"><input type="checkbox" id="byType" checked> Separar por tipo (VIDEOS, FOTOS, RAW, AUDIO)</label>
-      <label class="chk"><input type="checkbox" id="verify" checked> Verificar cada archivo (CRC32)</label>
-      <label class="chk"><input type="checkbox" id="proxy"> Incluir miniaturas y proxys de la cámara</label>
-      <label class="chk"><input type="checkbox" id="auto" checked> Empezar a copiar automáticamente</label>
-    </div>
-    <div style="margin-top:12px;overflow-x:auto"><table id="tbl"><thead><tr><th>Sesión (carpeta)</th><th>Archivos</th><th>Tamaño</th><th>Desde</th><th>Hasta</th></tr></thead><tbody></tbody></table></div>
-  </details>
+  <!-- 2 · LISTO PARA COPIAR -->
+  <div id="v-ready" hidden style="display:grid;gap:14px">
+    <section class="card">
+      <div class="row between"><div style="min-width:0"><div class="label">Tarjeta</div><h2 id="srcName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</h2></div><button class="btn sm" id="btnSrc2">Cambiar</button></div>
+      <div class="chips" id="srcSum"></div>
+      <div class="meta" id="metaLine"></div>
+    </section>
+    <section class="card">
+      <div class="label">Guardar en</div>
+      <div class="slots">
+        <div class="slot" id="slot0"><div class="slot-ic">A</div><div class="slot-tx"><b id="dName0">Elige una carpeta o disco</b><small>Destino principal</small></div><button class="btn sm" id="btnD0">Elegir</button><button class="btn sm primary" id="btnR0" hidden></button></div>
+        <div class="slot" id="slot1"><div class="slot-ic">B</div><div class="slot-tx"><b id="dName1">Opcional</b><small>Copia de respaldo al mismo tiempo</small></div><button class="btn sm" id="btnD1">Elegir</button><button class="btn sm primary" id="btnR1" hidden></button><button class="btn sm ghost" id="btnX1" hidden>Quitar</button></div>
+      </div>
+      <p class="note" id="preInfo"></p>
+    </section>
+    <div class="countdown" id="auto-msg"></div>
+    <div class="actions" style="margin-top:0"><button class="btn primary xl" id="btnGo">Copiar</button></div>
+    <details class="card" id="c2">
+      <summary>Ajustes y sesiones</summary>
+      <div class="inner">
+        <div class="grid2">
+          <div><label class="f" for="project">Nombre del proyecto (carpeta)</label><input type="text" id="project" placeholder="Se usa el nombre de la tarjeta"></div>
+          <div><label class="f" for="gap">Nueva sesión tras una pausa de (horas)</label><input type="number" id="gap" value="6" min="0.25" max="72" step="0.25"></div>
+          <div><label class="f" for="conc">Archivos a la vez</label><select id="conc"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="byType" checked> Separar por tipo: VIDEOS, FOTOS, RAW, AUDIO</label>
+        <label class="chk"><input type="checkbox" id="verify" checked> Verificar cada archivo (más seguro, algo más lento)</label>
+        <label class="chk"><input type="checkbox" id="proxy"> Incluir miniaturas y proxys de la cámara</label>
+        <label class="chk"><input type="checkbox" id="auto" checked> Empezar a copiar automáticamente</label>
+        <div style="overflow-x:auto"><table id="tbl"><thead><tr><th>Sesión (carpeta)</th><th>Archivos</th><th>Tamaño</th><th>Desde</th><th>Hasta</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </details>
+  </div>
 
-  <section class="card disabled" id="c3">
-    <h2><span>2</span>¿Dónde guardamos?</h2>
-    <p class="hint">Elige la carpeta (o disco) de destino. La app la recuerda para la próxima vez. El destino B es opcional: guarda una copia de respaldo al mismo tiempo.</p>
-    <div class="dest">
-      <div><b>Destino A</b> <span class="hint" id="dName0">sin conectar</span><div class="row" style="margin-top:8px"><button id="btnD0">Elegir carpeta…</button><button id="btnR0" style="display:none"></button></div></div>
-      <div><b>Destino B</b> <span class="hint">(opcional)</span> <span class="hint" id="dName1">sin conectar</span><div class="row" style="margin-top:8px"><button id="btnD1">Elegir carpeta…</button><button id="btnR1" style="display:none"></button><button id="btnX1" style="display:none">Quitar</button></div></div>
-    </div>
-  </section>
+  <!-- 3 · COPIANDO -->
+  <div id="v-copy" hidden style="display:grid;gap:14px">
+    <section class="card center" style="padding:30px 22px">
+      <div class="ringwrap">
+        <svg viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f08a3e"/><stop offset="1" stop-color="#d96a1d"/></linearGradient></defs><circle class="ring-bg" cx="110" cy="110" r="96"/><circle class="ring-fg" id="ringFg" cx="110" cy="110" r="96"/></svg>
+        <div class="ringtx"><b id="pct">0%</b><span id="pctSub">COPIANDO</span></div>
+      </div>
+      <div class="stage-t" id="stage" aria-live="polite">Preparando…</div>
+      <div class="cur" id="curFile"></div>
+      <div class="stats"><div><b id="speed">—</b><span>velocidad</span></div><div><b id="eta">—</b><span>tiempo restante</span></div><div><b id="fcount">0</b><span id="ftotal">archivos</span></div></div>
+      <div class="actions"><button class="btn" id="btnPause">Pausar</button><button class="btn danger" id="btnStop">Cancelar</button></div>
+    </section>
+    <section class="card"><div class="label">Sesiones</div><div id="sessRows"></div></section>
+  </div>
 
-  <section class="card disabled" id="c4">
-    <h2><span>3</span>Copia</h2>
-    <div id="auto-msg" class="hint" style="display:none"></div>
-    <div id="pre" class="sum"></div>
-    <p class="hint" id="preWarn"></p>
-    <div class="row"><button class="primary" id="btnGo">Copiar ahora</button><button id="btnStop" disabled>Cancelar</button></div>
-    <div style="margin:14px 0 6px"><div class="row" style="justify-content:space-between"><span id="stage" class="hint">Listo</span><span id="pct" class="hint">0%</span></div><div class="bar"><i id="bar"></i></div></div>
-    <div id="log" aria-live="polite"></div>
-    <div id="done" style="margin-top:12px"></div>
-  </section>
+  <!-- 4 · TERMINADO -->
+  <div id="v-done" hidden style="display:grid;gap:14px">
+    <section class="card center stage" style="padding:40px 22px 34px">
+      <div class="check" id="checkIc"><svg viewBox="0 0 24 24" id="checkSvg"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 id="doneTitle"></h2>
+      <p class="lead" id="doneSub" style="margin:10px auto 0;font-size:16px"></p>
+      <div class="actions"><button class="btn primary" id="btnCsv">Descargar manifiesto</button><button class="btn" id="btnRetry" hidden>Reintentar los que fallaron</button><button class="btn" id="btnNew">Otra tarjeta</button></div>
+      <p class="fine" id="doneNote"></p>
+    </section>
+  </div>
+
+  <details class="card" id="logbox" hidden><summary>Registro</summary><div id="log" aria-live="polite"></div></details>
 </main>
 
 <script>
 "use strict";
-/* ---------- utilidades puras (se exponen en window.MC para pruebas) ---------- */
+/* ============ utilidades puras (se exponen en window.MC para pruebas) ============ */
 const EXT = {
   VIDEOS: "mp4 mov mxf mts m2ts avi mkv braw mpg mpeg m4v 3gp",
   RAW:    "arw cr2 cr3 nef nrw raf orf rw2 dng srw pef raw",
@@ -118,34 +225,21 @@ const EXT = {
 const EXTMAP = {};
 for (const [t, l] of Object.entries(EXT)) for (const e of l.split(" ")) EXTMAP[e] = t;
 const PROXY_DIRS = new Set(["THMBNL", "SUB", "GENERAL", "SYSTEM VOLUME INFORMATION", "$RECYCLE.BIN"]);
-
-function classify(name) {
-  const i = name.lastIndexOf(".");
-  return i < 0 ? "OTROS" : (EXTMAP[name.slice(i + 1).toLowerCase()] || "OTROS");
-}
+const classify = name => { const i = name.lastIndexOf("."); return i < 0 ? "OTROS" : (EXTMAP[name.slice(i + 1).toLowerCase()] || "OTROS"); };
 const CRC_T = new Uint32Array(256);
 for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC_T[n] = c >>> 0; }
-function crc32(prev, buf) {
-  let c = (prev ^ 0xFFFFFFFF) >>> 0;
-  for (let i = 0; i < buf.length; i++) c = CRC_T[(c ^ buf[i]) & 255] ^ (c >>> 8);
-  return (c ^ 0xFFFFFFFF) >>> 0;
-}
+function crc32(prev, buf) { let c = (prev ^ 0xFFFFFFFF) >>> 0; for (let i = 0; i < buf.length; i++) c = CRC_T[(c ^ buf[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
 const hex8 = n => n.toString(16).padStart(8, "0");
-function fmtBytes(n) {
-  if (n < 1024) return n + " B";
-  const u = ["KB", "MB", "GB", "TB"]; let i = -1;
-  do { n /= 1024; i++; } while (n >= 1024 && i < 3);
-  return n.toFixed(n >= 100 ? 0 : 1) + " " + u[i];
-}
+function fmtBytes(n) { if (n < 1024) return n + " B"; const u = ["KB", "MB", "GB", "TB"]; let i = -1; do { n /= 1024; i++; } while (n >= 1024 && i < 3); return n.toFixed(n >= 100 ? 0 : 1) + " " + u[i]; }
 const p2 = n => String(n).padStart(2, "0");
 const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); };
 const fmtDT = t => { const d = new Date(t); return dayKey(t) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()); };
+const fmtDur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + " h " + p2(m) + " min" : m ? m + " min " + p2(s % 60) + " s" : s + " s"; };
 const sanitize = s => s.replace(/[\\/:*?"<>|\x00-\x1f]/g, "-").replace(/\s+/g, " ").trim().replace(/^\.+/, "");
-
-/* Agrupa archivos en sesiones: una sesión nueva empieza cuando el hueco supera gapMs. */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const csvEsc = v => { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 function composeSessions(files, gapMs) {
-  const sorted = [...files].sort((a, b) => a.mtime - b.mtime);
-  const sessions = [], perDay = {};
+  const sorted = [...files].sort((a, b) => a.mtime - b.mtime), sessions = [], perDay = {};
   let cur = null;
   for (const f of sorted) {
     if (!cur || f.mtime - cur.end > gapMs) { cur = { files: [], start: f.mtime, end: f.mtime, bytes: 0 }; sessions.push(cur); }
@@ -154,273 +248,318 @@ function composeSessions(files, gapMs) {
   for (const s of sessions) { const k = dayKey(s.start); perDay[k] = (perDay[k] || 0) + 1; s.name = k + "_S" + perDay[k]; }
   return sessions;
 }
-function csvEsc(v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+const altName = (name, n) => { const i = name.lastIndexOf("."); return i < 0 ? name + "_" + n : name.slice(0, i) + "_" + n + name.slice(i); };
 
-/* ---------- estado ---------- */
+/* ============ estado ============ */
 const $ = s => document.querySelector(s);
-const state = { files: [], sessions: [], dests: [null, null], running: false, cancel: false, manifest: [], lastManifest: "" };
+const state = { srcHandle: null, srcName: "", files: [], sessions: [], dests: [null, null], running: false, cancel: false, paused: false, manifest: [], failed: [], lastCsv: "", lastCsvName: "", run: null };
 const HAS_API = typeof window.showDirectoryPicker === "function";
 if (!HAS_API) $("#noapi").style.display = "block";
+const store = { get(k, d) { try { const v = localStorage.getItem("mc." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("mc." + k, JSON.stringify(v)); } catch (e) { } } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+function show(v) {
+  for (const id of ["idle", "ready", "copy", "done"]) $("#v-" + id).hidden = id !== v;
+  $("#logbox").hidden = v === "idle"; state.view = v;
+  if (v !== "copy") document.title = "MONOKAM Copy · Copia tus tarjetas SD sin perder nada";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 function log(msg, cls) {
   const el = $("#log"), line = document.createElement("div");
-  line.textContent = new Date().toTimeString().slice(0, 8) + "  " + msg;
-  if (cls) line.className = cls;
-  el.appendChild(line);
-  while (el.childNodes.length > 400) el.removeChild(el.firstChild);
-  el.scrollTop = el.scrollHeight;
+  line.textContent = new Date().toTimeString().slice(0, 8) + "  " + msg; if (cls) line.className = cls;
+  el.appendChild(line); while (el.childNodes.length > 500) el.removeChild(el.firstChild); el.scrollTop = el.scrollHeight;
 }
-const enable = (id, on) => $(id).classList.toggle("disabled", !on);
 
-/* ---------- guardado de destinos (IndexedDB) ---------- */
+/* ajustes recordados */
+for (const [id, def, prop] of [["#gap", 6, "value"], ["#conc", "2", "value"], ["#byType", true, "checked"], ["#verify", true, "checked"], ["#proxy", false, "checked"], ["#auto", true, "checked"]]) {
+  const el = $(id); el[prop] = store.get(id, def); el.addEventListener("change", () => store.set(id, el[prop]));
+}
+
+/* ============ destinos guardados (IndexedDB) ============ */
 const idb = () => new Promise((res, rej) => { const r = indexedDB.open("monokamcopy", 1); r.onupgradeneeded = () => r.result.createObjectStore("h"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 async function idbSet(k, v) { try { const db = await idb(); await new Promise((res, rej) => { const t = db.transaction("h", "readwrite"); t.objectStore("h").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) { } }
 async function idbGet(k) { try { const db = await idb(); return await new Promise((res, rej) => { const r = db.transaction("h").objectStore("h").get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); } catch (e) { return undefined; } }
 async function idbDel(k) { try { const db = await idb(); await new Promise(res => { const t = db.transaction("h", "readwrite"); t.objectStore("h").delete(k); t.oncomplete = res; }); } catch (e) { } }
 
-/* ---------- 1. origen ---------- */
+/* ============ 1 · tarjeta ============ */
 async function scanDir(dir, prefix, out, inProxy) {
   for await (const [name, h] of dir.entries()) {
     if (name.startsWith(".")) continue;
-    if (h.kind === "directory") {
-      await scanDir(h, prefix + name + "/", out, inProxy || PROXY_DIRS.has(name.toUpperCase()));
-    } else {
+    if (h.kind === "directory") await scanDir(h, prefix + name + "/", out, inProxy || PROXY_DIRS.has(name.toUpperCase()));
+    else {
       const f = await h.getFile();
       out.push({ handle: h, path: prefix + name, name, size: f.size, mtime: f.lastModified, type: classify(name), proxy: inProxy });
-      if (out.length % 50 === 0) $("#srcName").textContent = "Leyendo… " + out.length + " archivos";
+      if (out.length % 40 === 0) $("#btnSrc").textContent = "Leyendo… " + out.length;
     }
   }
 }
-$("#btnSrc").onclick = async () => {
+async function pickSource() {
+  if (state.running) return;
+  const btn = $("#btnSrc"), old = "Conectar tarjeta";
   try {
     const dir = await showDirectoryPicker({ id: "mc-origen", mode: "read" });
-    $("#srcName").textContent = "Leyendo " + dir.name + "…";
-    const files = [];
-    await scanDir(dir, "", files, false);
-    state.files = files; if (!$("#project").value.trim()) $("#project").value = dir.name;
-    $("#srcName").innerHTML = "Origen: <b>" + dir.name.replace(/</g, "&lt;") + "</b>";
-    log("Origen «" + dir.name + "»: " + files.length + " archivos, " + fmtBytes(files.reduce((a, f) => a + f.size, 0)));
-    refresh(); maybeAutoStart();
-  } catch (e) { if (e.name !== "AbortError") { log("No se pudo leer el origen: " + e.message, "err"); $("#srcName").textContent = ""; } }
-};
+    btn.disabled = true; btn.textContent = "Leyendo…";
+    const files = []; await scanDir(dir, "", files, false);
+    state.srcHandle = dir; state.srcName = dir.name; state.files = files;
+    if (!files.length) { log("La carpeta «" + dir.name + "» no tiene archivos.", "warn"); alert("No encontré archivos en esa carpeta. ¿Elegiste la tarjeta correcta?"); return; }
+    $("#project").value = ""; $("#project").placeholder = dir.name;
+    log("Tarjeta «" + dir.name + "»: " + files.length + " archivos, " + fmtBytes(files.reduce((a, f) => a + f.size, 0)));
+    show("ready"); refresh(); maybeAutoStart();
+  } catch (e) { if (e.name !== "AbortError") log("No se pudo leer la tarjeta: " + e.message, "err"); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+$("#btnSrc").onclick = pickSource; $("#btnSrc2").onclick = pickSource;
 
-function activeFiles() { return state.files.filter(f => $("#proxy").checked || !f.proxy); }
+const activeFiles = () => state.files.filter(f => $("#proxy").checked || !f.proxy);
 function refresh() {
-  const all = state.files, act = activeFiles();
-  const ign = all.length - act.length;
-  const by = {}; for (const f of act) { by[f.type] = by[f.type] || { n: 0, b: 0 }; by[f.type].n++; by[f.type].b += f.size; }
-  $("#srcSum").innerHTML = all.length
-    ? Object.entries(by).map(([t, v]) => `<span class="pill"><b>${t}</b> ${v.n} · ${fmtBytes(v.b)}</span>`).join("") + (ign ? `<span class="pill warn">${ign} miniaturas/proxys ignorados</span>` : "")
-    : "";
+  const all = state.files, act = activeFiles(), ign = all.length - act.length;
+  const by = {}; for (const f of act) { (by[f.type] ||= { n: 0, b: 0 }); by[f.type].n++; by[f.type].b += f.size; }
+  const bytes = act.reduce((a, f) => a + f.size, 0);
   state.sessions = composeSessions(act, Math.max(0.25, +$("#gap").value || 6) * 3600e3);
+  $("#srcName").textContent = state.srcName;
+  $("#srcSum").innerHTML = Object.entries(by).map(([t, v]) => `<span class="chip"><b>${t}</b> ${v.n} · ${fmtBytes(v.b)}</span>`).join("") + (ign ? `<span class="chip warn">${ign} miniaturas/proxys ignorados</span>` : "");
+  $("#metaLine").textContent = act.length + " archivos · " + fmtBytes(bytes) + " · " + state.sessions.length + (state.sessions.length === 1 ? " sesión" : " sesiones");
   const tb = $("#tbl tbody"); tb.innerHTML = "";
   state.sessions.forEach((s, i) => {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td><input type="text" value="${s.name}" data-i="${i}" aria-label="Nombre de la sesión ${i + 1}"></td><td>${s.files.length}</td><td>${fmtBytes(s.bytes)}</td><td>${fmtDT(s.start)}</td><td>${fmtDT(s.end)}</td>`;
+    tr.innerHTML = `<td><input type="text" value="${esc(s.name)}" data-i="${i}" aria-label="Nombre de la sesión ${i + 1}"></td><td>${s.files.length}</td><td>${fmtBytes(s.bytes)}</td><td>${fmtDT(s.start)}</td><td>${fmtDT(s.end)}</td>`;
     tb.appendChild(tr);
   });
   tb.querySelectorAll("input").forEach(inp => inp.oninput = () => { state.sessions[+inp.dataset.i].name = inp.value; });
-  enable("#c2", all.length > 0); enable("#c3", all.length > 0); enable("#c4", all.length > 0);
   preflight();
 }
-["#gap", "#proxy"].forEach(id => $(id).onchange = () => { if (!state.running) { cancelAuto(); refresh(); } });
-["#verify", "#byType", "#project"].forEach(id => $(id).oninput = preflight);
+["#gap", "#proxy"].forEach(id => $(id).addEventListener("change", () => { if (!state.running && state.view === "ready") { cancelAuto(); refresh(); } }));
 
-/* ---------- 3. destinos ---------- */
+/* ============ 2 · destinos ============ */
 function showDest(i) {
-  const h = state.dests[i];
-  $("#dName" + i).innerHTML = h ? "<b class='ok'>" + h.name.replace(/</g, "&lt;") + "</b>" : (i ? "sin conectar" : "sin conectar");
-  if (i === 1) $("#btnX1").style.display = h ? "" : "none";
+  const h = state.dests[i], slot = $("#slot" + i);
+  slot.classList.toggle("on", !!h);
+  $("#dName" + i).textContent = h ? h.name : (i ? "Opcional" : "Elige una carpeta o disco");
+  $("#btnD" + i).textContent = h ? "Cambiar" : "Elegir";
+  if (i === 1) $("#btnX1").hidden = !h;
+  if (h) $("#btnR" + i).hidden = true;
   preflight();
+}
+async function destSafe(h) {
+  if (!state.srcHandle) return true;
+  try { if (await state.srcHandle.resolve(h)) return false; } catch (e) { }
+  return true;
 }
 async function loadSaved() {
   for (const i of [0, 1]) {
-    const h = await idbGet("dest" + i);
-    if (h && i === 0 && !state.dests[0]) { try { if ((await h.queryPermission({ mode: "readwrite" })) === "granted") { state.dests[0] = h; showDest(0); continue; } } catch (e) { } }
-    if (h && !state.dests[i]) { const b = $("#btnR" + i); b.textContent = "Reutilizar «" + h.name + "»"; b.style.display = ""; b.onclick = async () => {
-      try { if ((await h.requestPermission({ mode: "readwrite" })) === "granted") { state.dests[i] = h; b.style.display = "none"; showDest(i); maybeAutoStart(); } else log("Permiso denegado para «" + h.name + "»", "warn"); }
-      catch (e) { log("No se pudo reutilizar la carpeta: " + e.message, "err"); } }; }
+    const h = await idbGet("dest" + i); if (!h) continue;
+    try { if (i === 0 && (await h.queryPermission({ mode: "readwrite" })) === "granted") { state.dests[0] = h; showDest(0); continue; } } catch (e) { }
+    const b = $("#btnR" + i); b.textContent = "Usar «" + h.name + "»"; b.hidden = false;
+    b.onclick = async () => {
+      try {
+        if ((await h.requestPermission({ mode: "readwrite" })) !== "granted") return log("Permiso denegado para «" + h.name + "»", "warn");
+        if (!(await destSafe(h))) return log("«" + h.name + "» está dentro de la tarjeta; elige otro destino.", "err");
+        state.dests[i] = h; showDest(i); maybeAutoStart();
+      } catch (e) { log("No se pudo reutilizar la carpeta: " + e.message, "err"); }
+    };
   }
 }
 for (const i of [0, 1]) $("#btnD" + i).onclick = async () => {
+  if (state.running) return;
   try {
     const h = await showDirectoryPicker({ id: "mc-destino" + i, mode: "readwrite" });
-    if (state.dests[1 - i] && await state.dests[1 - i].isSameEntry(h)) { log("Los dos destinos no pueden ser la misma carpeta.", "err"); return; }
-    state.dests[i] = h; await idbSet("dest" + i, h); $("#btnR" + i).style.display = "none"; showDest(i); maybeAutoStart();
+    if (!(await destSafe(h))) { alert("Ese destino está dentro de la tarjeta. Elige otra carpeta o un disco distinto."); return; }
+    if (state.dests[1 - i] && await state.dests[1 - i].isSameEntry(h)) { alert("Los dos destinos no pueden ser la misma carpeta."); return; }
+    state.dests[i] = h; await idbSet("dest" + i, h); showDest(i); maybeAutoStart();
   } catch (e) { if (e.name !== "AbortError") log("No se pudo conectar el destino: " + e.message, "err"); }
 };
 $("#btnX1").onclick = () => { state.dests[1] = null; idbDel("dest1"); showDest(1); };
 
-/* ---------- 4. revisión ---------- */
 function preflight() {
   const act = activeFiles(), bytes = act.reduce((a, f) => a + f.size, 0), nd = state.dests.filter(Boolean).length;
-  $("#pre").innerHTML = `<div><b>${act.length}</b>archivos</div><div><b>${state.sessions.length}</b>sesiones</div><div><b>${fmtBytes(bytes)}</b>por destino</div><div><b>${nd || "—"}</b>destinos</div>`;
-  const w = [];
-  if (!nd) w.push("Elige al menos el destino A.");
-  w.push("El navegador no puede medir el espacio libre del disco: confirma que cada destino tenga más de " + fmtBytes(bytes) + " libres.");
-  $("#preWarn").textContent = w.join(" ");
+  $("#preInfo").textContent = nd
+    ? `Necesitas ${fmtBytes(bytes)} libres en ${nd === 1 ? "el destino" : "cada destino"}. El navegador no puede medir el espacio del disco, revísalo antes.`
+    : "Elige primero el destino A para poder copiar.";
   $("#btnGo").disabled = state.running || !nd || !act.length;
 }
+["#verify", "#byType", "#project"].forEach(id => $(id).addEventListener("input", preflight));
 
-/* ---------- copia ---------- */
+/* ============ copia ============ */
 class Cancelled extends Error { }
 const dirCache = new Map();
 async function getDir(root, parts) {
-  const key = root.name + "\u0000" + parts.join("/");
-  if (dirCache.has(key + "\u0001" + (root._id ??= Math.random()))) return dirCache.get(key + "\u0001" + root._id);
-  const p = (async () => { let d = root; for (const part of parts) d = await d.getDirectoryHandle(part, { create: true }); return d; })();
-  dirCache.set(key + "\u0001" + root._id, p);
-  return p;
+  root._id ??= Math.random();
+  const key = root._id + "|" + parts.join("/");
+  if (!dirCache.has(key)) dirCache.set(key, (async () => { let d = root; for (const p of parts) d = await d.getDirectoryHandle(p, { create: true }); return d; })());
+  return dirCache.get(key);
 }
 async function existingSize(dir, name) { try { return (await (await dir.getFileHandle(name)).getFile()).size; } catch (e) { return -1; } }
-function altName(name, n) { const i = name.lastIndexOf("."); return i < 0 ? name + "_" + n : name.slice(0, i) + "_" + n + name.slice(i); }
 async function pickName(dir, name, size) {
   let n = 1, cand = name;
-  for (;;) {
-    const ex = await existingSize(dir, cand);
-    if (ex < 0) return { name: cand, skip: false };
-    if (ex === size) return { name: cand, skip: true };
-    cand = altName(name, ++n);
-  }
+  for (;;) { const ex = await existingSize(dir, cand); if (ex < 0) return { name: cand, skip: false }; if (ex === size) return { name: cand, skip: true }; cand = altName(name, ++n); }
 }
+async function gate() { while (state.paused && !state.cancel) await sleep(150); if (state.cancel) throw new Cancelled(); }
 
-async function runCopy() {
-  const dests = state.dests.map((h, i) => h && { h, label: "ABCD"[i] }).filter(Boolean);
-  const act = state.sessions;
-  const project = sanitize($("#project").value) || "SIN-PROYECTO";
+async function runCopy(retry) {
+  const dests = state.dests.map((h, i) => h && { h, label: "ABCD"[i] }).filter(Boolean), nd = dests.length;
+  const project = sanitize($("#project").value) || sanitize(state.srcName) || "SIN-PROYECTO";
   const byType = $("#byType").checked, verify = $("#verify").checked, conc = +$("#conc").value;
-  const tasks = act.flatMap((s, si) => s.files.map(f => ({ s, si, f })));
-  const total = tasks.reduce((a, t) => a + t.f.size, 0);
-  const weight = total * (1 + (verify ? dests.length : 0)) || 1;
-  let processed = 0, nOk = 0, nSkip = 0, nErr = 0, finished = 0;
-  state.manifest = []; dirCache.clear();
-  const setProg = (stage) => { const p = Math.min(100, processed / weight * 100); $("#bar").style.width = p + "%"; $("#pct").textContent = p.toFixed(0) + "%"; if (stage) $("#stage").textContent = stage; };
-  const bump = n => { processed += n; setProg(); };
-  const checkCancel = () => { if (state.cancel) throw new Cancelled(); };
+  const tasks = retry || state.sessions.flatMap((s, si) => s.files.map(f => ({ s, si, f })));
+  const mult = 1 + (verify ? nd : 0), total = tasks.reduce((a, t) => a + t.f.size, 0), weight = total * mult || 1;
+  const prog = {}; for (const t of tasks) { (prog[t.si] ||= { w: 0, d: 0, n: 0, done: 0 }); prog[t.si].w += t.f.size * mult; prog[t.si].n++; }
+  const run = state.run = { processed: 0, weight, finished: 0, n: tasks.length, cur: "", samples: [], prog, stage: "Copiando" };
+  const res = { project, dests, nOk: 0, nSkip: 0, nErr: 0, bytes: 0, total: tasks.length, verify };
+  state.failed = []; if (!retry) { state.manifest = []; } dirCache.clear();
+  const bump = (n, si) => { run.processed += n; prog[si].d += n; };
 
   async function doTask(t) {
-    const { s, f } = t, file = await f.handle.getFile();
-    const parts = [project, sanitize(s.name) || "SESION", ...(byType ? [f.type] : [])];
+    const { s, si, f } = t, file = await f.handle.getFile(), parts = [project, sanitize(s.name) || "SESION", ...(byType ? [f.type] : [])];
+    run.cur = f.path;
     const tg = [];
-    for (const d of dests) {
-      const dir = await getDir(d.h, parts);
-      const pick = await pickName(dir, f.name, file.size);
-      tg.push({ d, dir, name: pick.name, skip: pick.skip, ok: true, crc: null, err: "" });
-    }
+    for (const d of dests) { const dir = await getDir(d.h, parts), pk = await pickName(dir, f.name, file.size); tg.push({ d, dir, name: pk.name, skip: pk.skip, ok: true, err: "" }); }
     const live = tg.filter(x => !x.skip);
-    for (const x of tg.filter(x => x.skip)) { state.manifest.push([s.name, f.type, f.path, x.d.label, x.name, file.size, "", "OMITIDO (ya existe)"]); }
-    if (!live.length) { nSkip++; bump(file.size * (1 + (verify ? dests.length : 0))); finished++; return; }
-    if (tg.length > live.length) bump(0);
+    for (const x of tg.filter(x => x.skip)) state.manifest.push([s.name, f.type, f.path, x.d.label, x.name, file.size, "", "OMITIDO (ya existe)"]);
+    if (!live.length) { res.nSkip++; bump(file.size * mult, si); prog[si].done++; run.finished++; return; }
+    if (tg.length > live.length) bump(file.size * (verify ? tg.length - live.length : 0), si);
     for (const x of live) { x.fh = await x.dir.getFileHandle(x.name, { create: true }); x.w = await x.fh.createWritable(); }
     let crc = 0;
+    const cleanup = () => Promise.all(live.map(async x => { try { await x.w.abort(); } catch (_) { } try { await x.dir.removeEntry(x.name); } catch (_) { } }));
     try {
       const rd = file.stream().getReader();
       for (;;) {
-        checkCancel();
-        const { done, value } = await rd.read();
-        if (done) break;
+        await gate();
+        const { done, value } = await rd.read(); if (done) break;
         crc = crc32(crc, value);
         await Promise.all(live.map(async x => { if (!x.ok) return; try { await x.w.write(value); } catch (e) { x.ok = false; x.err = e.message; } }));
-        bump(value.length);
+        bump(value.length, si);
       }
-    } catch (e) {
-      await Promise.all(live.map(async x => { try { await x.w.abort(); } catch (_) { } try { await x.dir.removeEntry(x.name); } catch (_) { } }));
-      throw e;
-    }
+    } catch (e) { await cleanup(); throw e; }
     for (const x of live) {
       if (x.ok) { try { await x.w.close(); } catch (e) { x.ok = false; x.err = e.message; } }
       else { try { await x.w.abort(); } catch (_) { } try { await x.dir.removeEntry(x.name); } catch (_) { } }
     }
+    let bad = false;
     for (const x of live) {
       let status = "COPIADO";
       if (!x.ok) status = "ERROR: " + x.err;
       else if (verify) {
+        run.stage = "Verificando";
         try {
           const f2 = await (await x.dir.getFileHandle(x.name)).getFile();
-          let c2 = 0;
-          if (f2.size !== file.size) throw new Error("tamaño distinto");
-          const r2 = f2.stream().getReader();
-          for (;;) { checkCancel(); const { done, value } = await r2.read(); if (done) break; c2 = crc32(c2, value); bump(value.length); }
-          if (c2 !== crc) throw new Error("CRC distinto");
+          if (f2.size !== file.size) throw new Error("el tamaño no coincide");
+          let c2 = 0; const r2 = f2.stream().getReader();
+          for (;;) { await gate(); const { done, value } = await r2.read(); if (done) break; c2 = crc32(c2, value); bump(value.length, si); }
+          if (c2 !== crc) throw new Error("el CRC no coincide");
           status = "VERIFICADO";
         } catch (e) { if (e instanceof Cancelled) throw e; status = "ERROR verificación: " + e.message; x.ok = false; }
+        run.stage = "Copiando";
       }
-      if (!x.ok) { nErr++; log("✗ " + f.path + " → " + x.d.label + ": " + status, "err"); } else nOk++;
+      if (!x.ok) { bad = true; log("✗ " + f.path + " → " + x.d.label + ": " + status, "err"); }
       state.manifest.push([s.name, f.type, f.path, x.d.label, x.name, file.size, hex8(crc), status]);
     }
-    finished++;
-    if (finished % 10 === 0 || finished === tasks.length) { setProg("Copiando… " + finished + " de " + tasks.length + " archivos"); }
+    if (bad) { res.nErr++; state.failed.push(t); } else { res.nOk++; res.bytes += file.size; }
+    prog[si].done++; run.finished++;
   }
-
-  const queue = [...tasks];
-  let fatal = null;
-  async function worker() {
-    while (queue.length && !fatal) {
-      const t = queue.shift();
-      try { await doTask(t); } catch (e) { fatal = e; }
-    }
-  }
-  setProg("Copiando… 0 de " + tasks.length + " archivos");
+  const queue = [...tasks]; let fatal = null;
+  const worker = async () => { while (queue.length && !fatal) { const t = queue.shift(); try { await doTask(t); } catch (e) { fatal = e; } } };
   await Promise.all(Array.from({ length: conc }, worker));
   if (fatal) throw fatal;
-  return { nOk, nSkip, nErr, total: tasks.length, project, dests };
+  return res;
+}
+
+/* panel en vivo */
+function renderLive() {
+  const r = state.run; if (!r) return;
+  const now = Date.now(); r.samples.push([now, r.processed]); while (r.samples.length > 2 && now - r.samples[0][0] > 6000) r.samples.shift();
+  const p = Math.min(1, r.processed / r.weight);
+  $("#ringFg").style.strokeDashoffset = 603.19 * (1 - p);
+  $("#pct").textContent = Math.floor(p * 100) + "%";
+  $("#pctSub").textContent = state.paused ? "EN PAUSA" : r.stage.toUpperCase();
+  $("#stage").textContent = state.paused ? "En pausa" : r.stage === "Verificando" ? "Verificando que todo esté perfecto…" : "Copiando tu material…";
+  $("#curFile").textContent = r.cur; $("#fcount").textContent = r.finished + " / " + r.n; $("#ftotal").textContent = "archivos";
+  const a = r.samples[0], b = r.samples[r.samples.length - 1], dt = (b[0] - a[0]) / 1000;
+  if (dt > 1 && !state.paused && b[1] > a[1]) {
+    const rate = (b[1] - a[1]) / dt; $("#speed").textContent = fmtBytes(rate) + "/s"; $("#eta").textContent = fmtDur((r.weight - r.processed) / rate);
+  } else if (state.paused) { $("#speed").textContent = "—"; $("#eta").textContent = "—"; }
+  document.title = Math.floor(p * 100) + "% · MONOKAM Copy";
+  const rows = $("#sessRows");
+  if (rows.childNodes.length !== Object.keys(r.prog).length) {
+    rows.innerHTML = Object.keys(r.prog).map(si => `<div class="srow" data-si="${si}"><span class="n">${esc(state.sessions[si]?.name || "Sesión")}</span><span class="c"></span><div class="mini"><i></i></div></div>`).join("");
+  }
+  for (const row of rows.children) {
+    const pr = r.prog[row.dataset.si], pp = Math.min(1, pr.d / (pr.w || 1));
+    row.querySelector(".c").textContent = pr.done + " / " + pr.n; row.querySelector("i").style.width = (pp * 100) + "%"; row.querySelector(".mini").classList.toggle("ok", pr.done === pr.n);
+  }
 }
 
 async function writeManifests(res) {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-  const head = ["sesion", "tipo", "origen", "destino", "archivo_en_destino", "bytes", "crc32", "estado"];
-  const csv = [head, ...state.manifest].map(r => r.map(csvEsc).join(",")).join("\n");
-  state.lastManifest = csv; state.lastName = "MonokamCopy_" + res.project + "_" + stamp + ".csv";
+  const csv = [["sesion", "tipo", "origen", "destino", "archivo_en_destino", "bytes", "crc32", "estado"], ...state.manifest].map(r => r.map(csvEsc).join(",")).join("\n");
+  state.lastCsv = csv; state.lastCsvName = "MonokamCopy_" + res.project + "_" + stamp + ".csv";
   for (const d of res.dests) {
-    try { const dir = await getDir(d.h, [res.project]); const fh = await dir.getFileHandle("_MONOKAMCOPY_" + stamp + ".csv", { create: true }); const w = await fh.createWritable(); await w.write(csv); await w.close(); }
+    try { const dir = await getDir(d.h, [res.project]); const w = await (await dir.getFileHandle("_MONOKAMCOPY_" + stamp + ".csv", { create: true })).createWritable(); await w.write(csv); await w.close(); }
     catch (e) { log("No se pudo guardar el manifiesto en el destino " + d.label + ": " + e.message, "warn"); }
   }
 }
+function beep() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g); g.connect(c.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + .5); o.stop(c.currentTime + .5); } catch (e) { } }
+function notify(title, body) { try { if (document.hidden && window.Notification && Notification.permission === "granted") new Notification(title, { body }); } catch (e) { } }
 
-$("#btnGo").onclick = async () => {
-  if (state.running) return;
-  cancelAuto();
-  state.running = true; state.cancel = false; $("#btnGo").disabled = true; $("#btnStop").disabled = false; $("#done").innerHTML = ""; $("#log").textContent = "";
-  document.querySelectorAll("#c1,#c2,#c3").forEach(e => e.classList.add("disabled"));
+async function start(retry) {
+  if (state.running) return; cancelAuto();
+  state.running = true; state.cancel = false; state.paused = false;
+  $("#btnPause").textContent = "Pausar"; $("#btnStop").disabled = false; $("#sessRows").innerHTML = "";
+  $("#ringFg").style.strokeDashoffset = 603.19; $("#pct").textContent = "0%"; $("#speed").textContent = "—"; $("#eta").textContent = "—"; $("#curFile").textContent = "";
+  show("copy");
+  try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) { }
   const warnUnload = e => { e.preventDefault(); e.returnValue = ""; }; window.addEventListener("beforeunload", warnUnload);
   let wl = null; try { wl = await navigator.wakeLock?.request("screen"); } catch (e) { }
-  const t0 = Date.now();
-  log("Iniciando copia…");
+  const t0 = Date.now(), ticker = setInterval(renderLive, 400);
+  log(retry ? "Reintentando " + retry.length + " archivos…" : "Iniciando copia…");
   try {
-    const res = await runCopy();
-    $("#stage").textContent = "Terminado"; $("#bar").style.width = "100%"; $("#pct").textContent = "100%";
-    await writeManifests(res);
-    const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
-    const bad = res.nErr > 0;
-    $("#done").innerHTML = `<p class="${bad ? "err" : "ok"}"><b>${bad ? "Terminó con errores" : "Copia terminada y verificada"}</b> · ${res.nOk} copiados, ${res.nSkip} omitidos, ${res.nErr} con error · ${secs}s</p>
-      <p class="hint">${bad ? "Revisa el registro antes de formatear la tarjeta." : "Ya puedes expulsar la tarjeta desde Finder."} Se guardó un manifiesto CSV en cada destino.</p>
-      <button id="btnCsv">Descargar manifiesto (CSV)</button>`;
-    $("#btnCsv").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([state.lastManifest], { type: "text/csv" })); a.download = state.lastName; a.click(); };
-    log(bad ? "Terminado con errores." : "Terminado sin errores.", bad ? "err" : "ok");
+    if (retry) state.manifest = state.manifest.filter(r => !(String(r[7]).startsWith("ERROR") && retry.some(t => t.f.path === r[2])));
+    const res = await runCopy(retry);
+    clearInterval(ticker); state.run.processed = state.run.weight; renderLive();
+    await writeManifests(res); finish(res, Math.round((Date.now() - t0) / 1000));
   } catch (e) {
-    $("#stage").textContent = e instanceof Cancelled ? "Cancelado" : "Detenido por un error";
+    clearInterval(ticker);
     log(e instanceof Cancelled ? "Copia cancelada. Los archivos a medias se borraron; los ya terminados quedan en el destino." : "Error: " + e.message, e instanceof Cancelled ? "warn" : "err");
+    if (e instanceof Cancelled) { show("ready"); refresh(); } else { finishError(e); }
   } finally {
     window.removeEventListener("beforeunload", warnUnload); try { await wl?.release(); } catch (e) { }
-    state.running = false; $("#btnStop").disabled = true;
-    document.querySelectorAll("#c1,#c2,#c3").forEach(e => e.classList.remove("disabled"));
-    preflight();
+    state.running = false; preflight();
   }
-};
+}
+function finish(res, secs) {
+  const bad = res.nErr > 0, nd = res.dests.length;
+  $("#checkIc").classList.toggle("bad", bad);
+  $("#checkSvg").innerHTML = bad ? '<path d="M12 7v6M12 17h.01"/>' : '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+  $("#doneTitle").textContent = bad ? res.nErr + (res.nErr === 1 ? " archivo falló" : " archivos fallaron") : (res.verify ? "Listo. Todo verificado." : "Listo. Todo copiado.");
+  $("#doneSub").textContent = `${res.nOk} ${res.nOk === 1 ? "archivo" : "archivos"} (${fmtBytes(res.bytes)}) en ${nd} ${nd === 1 ? "destino" : "destinos"}` + (res.nSkip ? ` · ${res.nSkip} ya existían` : "") + ` · ${fmtDur(secs)}`;
+  $("#doneNote").textContent = bad ? "No formatees la tarjeta todavía. Reintenta los que fallaron o revisa el registro." : "Ya puedes expulsar la tarjeta desde Finder. Dejé un manifiesto CSV en cada destino.";
+  $("#btnRetry").hidden = !bad; $("#btnRetry").textContent = "Reintentar " + res.nErr + (res.nErr === 1 ? " archivo" : " archivos");
+  log(bad ? "Terminado con errores." : "Terminado sin errores.", bad ? "err" : "ok");
+  show("done"); beep(); notify(bad ? "MONOKAM Copy: con errores" : "MONOKAM Copy: listo", $("#doneSub").textContent);
+}
+function finishError(e) {
+  $("#checkIc").classList.add("bad"); $("#checkSvg").innerHTML = '<path d="M12 7v6M12 17h.01"/>';
+  $("#doneTitle").textContent = "La copia se detuvo"; $("#doneSub").textContent = e.message; $("#doneNote").textContent = "Lo ya copiado quedó en el destino. Revisa el registro.";
+  $("#btnRetry").hidden = true; show("done");
+}
+$("#btnGo").onclick = () => start();
+$("#btnRetry").onclick = () => { const r = state.failed; if (r.length) start(r); };
+$("#btnPause").onclick = () => { state.paused = !state.paused; $("#btnPause").textContent = state.paused ? "Reanudar" : "Pausar"; if (!state.paused && state.run) state.run.samples = []; log(state.paused ? "En pausa." : "Reanudado.", "warn"); renderLive(); };
+$("#btnStop").onclick = () => { state.cancel = true; state.paused = false; $("#btnStop").disabled = true; log("Cancelando…", "warn"); };
+$("#btnCsv").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([state.lastCsv], { type: "text/csv" })); a.download = state.lastCsvName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+$("#btnNew").onclick = () => { state.files = []; state.sessions = []; state.manifest = []; state.failed = []; state.srcHandle = null; $("#log").textContent = ""; show("idle"); };
+
+/* inicio automático */
 let autoTimer = null;
-function cancelAuto(msg) { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } const m = $("#auto-msg"); m.style.display = msg ? "" : "none"; m.textContent = msg || ""; }
+function cancelAuto(msg) { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } $("#auto-msg").innerHTML = msg || ""; }
 function maybeAutoStart() {
   cancelAuto();
-  if (state.running || !$("#auto").checked || !activeFiles().length || !state.dests[0]) return;
-  let n = 5; const m = $("#auto-msg"); m.style.display = "";
-  const tick = () => { m.innerHTML = `Todo listo. Empiezo a copiar en <b>${n}</b>… <button id="btnAutoNo" style="min-height:32px;padding:4px 10px">Esperar</button>`; $("#btnAutoNo").onclick = () => cancelAuto("Pausado: pulsa «Copiar ahora» cuando quieras."); };
-  tick();
-  autoTimer = setInterval(() => { n--; if (n <= 0) { cancelAuto(); $("#btnGo").click(); } else tick(); }, 1000);
+  if (state.running || state.view !== "ready" || !$("#auto").checked || !activeFiles().length || !state.dests[0]) return;
+  let n = 5; const tick = () => { $("#auto-msg").innerHTML = `Todo listo. Empiezo a copiar en <b>${n}</b> · <a href="#" id="btnAutoNo" style="color:inherit">esperar</a>`; $("#btnAutoNo").onclick = ev => { ev.preventDefault(); cancelAuto("Pausado. Pulsa «Copiar» cuando quieras."); }; };
+  tick(); autoTimer = setInterval(() => { n--; if (n <= 0) { cancelAuto(); start(); } else tick(); }, 1000);
 }
-$("#btnStop").onclick = () => { state.cancel = true; $("#btnStop").disabled = true; log("Cancelando…", "warn"); };
 
 window.MC = { classify, crc32, composeSessions, sanitize, altName, state, refresh };
 if (HAS_API) loadSaved(); else document.querySelectorAll("button").forEach(b => b.disabled = true);
+show("idle");
 </script>
 </body>
 </html>
