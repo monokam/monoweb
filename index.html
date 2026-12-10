@@ -249,6 +249,24 @@ td input{padding:7px 9px;min-height:36px}
         <div style="min-width:120px"><label class="f" for="gap" style="margin-top:0">Pausa que separa</label><select id="gap"><option value="1">1 hora</option><option value="2">2 horas</option><option value="3">3 horas</option><option value="6">6 horas</option><option value="12">12 horas</option></select></div></div>
       <div id="prodList"></div>
     </section>
+    <section class="card" id="planCard">
+      <div class="label">Ejecutar en tu Mac</div>
+      <p class="note" style="margin:0 0 12px">La web arma el plan y tú lo apruebas. Un script lo ejecuta en tu computadora: crea las carpetas en tu orden (año, mes, cliente), copia y verifica. Solo copia y crea carpetas: nunca borra ni sobrescribe.</p>
+      <div class="grid2">
+        <div><label class="f" for="macPath">Ruta de destino A</label><input type="text" id="macPath" placeholder="~/MONOKAM/{año}/{mes}/{cliente}" spellcheck="false"></div>
+        <div><label class="f" for="macPathB">Ruta de respaldo B (opcional)</label><input type="text" id="macPathB" placeholder="/Volumes/Respaldo/{año}/{mes}/{cliente}" spellcheck="false"></div>
+      </div>
+      <p class="ex">Puedes usar {año} {mes} {cliente}. Ejemplo: /Volumes/Trabajo/{año}/{mes}/{cliente}</p>
+      <div class="actions" style="justify-content:flex-start"><button class="btn" id="btnPlan" type="button">Ver plan</button></div>
+      <div id="planOut" hidden>
+        <p class="note" id="planSum"></p>
+        <div class="ex" id="planTree" style="white-space:pre-wrap"></div>
+        <div class="actions" style="justify-content:flex-start"><button class="btn primary" id="btnPlanDl" type="button">Aprobar y descargar script</button></div>
+        <label class="f" for="planCmd" style="margin-top:14px">Luego pega esto en Terminal</label>
+        <div class="row"><input type="text" id="planCmd" readonly spellcheck="false"><button class="btn sm" id="btnPlanCopy" type="button">Copiar</button></div>
+        <p class="ex">Tip: agrega <b>--simulacro</b> al final para ver qué haría sin copiar nada.</p>
+      </div>
+    </section>
     <div class="countdown" id="auto-msg"></div>
     <div class="actions" style="margin-top:0"><button class="btn primary xl" id="btnGo">Copiar</button></div>
     <details class="card" id="c2">
@@ -312,6 +330,77 @@ td input{padding:7px 9px;min-height:36px}
   </div>
   <b id="ldTitle">Leyendo tu tarjeta…</b><span id="ldCount"></span>
 </div>
+<script type="text/plain" id="tplSh">#!/bin/bash
+# MONOKAM Copy · plan de copia. Solo copia y crea carpetas: nunca borra ni sobrescribe.
+# Uso: bash este_archivo.command            (copia)
+#      bash este_archivo.command --simulacro (solo muestra lo que haría)
+SRC_NAME='__SRC__'
+DEST_A='__DA__'
+DEST_B='__DB__'
+PROJECT='__PROJ__'
+VERIFY=__VERIFY__
+SIM=0; [ "$1" = "--simulacro" ] && SIM=1
+expand() { case "$1" in "~"*) printf '%s' "$HOME${1#\~}" ;; *) printf '%s' "$1" ;; esac; }
+say_err() { printf '\n\033[31m✗ %s\033[0m\n' "$1"; exit 1; }
+SRC="${MC_SRC:-/Volumes/$SRC_NAME}"
+if [ ! -d "$SRC" ]; then
+  if command -v osascript >/dev/null 2>&1; then
+    SRC=$(osascript -e 'POSIX path of (choose folder with prompt "No encuentro la tarjeta «'"$SRC_NAME"'». Elige su carpeta:")' 2>/dev/null) || say_err "No se eligió ninguna carpeta."
+    SRC="${SRC%/}"
+  else say_err "No encuentro la tarjeta en $SRC"; fi
+fi
+DA="$(expand "$DEST_A")"; DB=""; [ -n "$DEST_B" ] && DB="$(expand "$DEST_B")"
+for D in "$DA" "$DB"; do
+  [ -z "$D" ] && continue
+  case "$D" in /Volumes/*) VOL="/Volumes/$(printf '%s' "${D#/Volumes/}" | cut -d/ -f1)"; [ -d "$VOL" ] || say_err "No está conectado el disco: $VOL" ;; esac
+  case "$D/" in "$SRC"/*) say_err "El destino está dentro de la tarjeta: $D" ;; esac
+done
+PLAN=$(mktemp "${TMPDIR:-/tmp}/monokamplan.XXXXXX") || say_err "No pude crear un archivo temporal."; trap 'rm -f "$PLAN"' EXIT
+cat > "$PLAN" <<'MKPLAN'
+__PLAN__
+MKPLAN
+TOTAL=$(wc -l < "$PLAN" | tr -d ' ')
+BYTES=$(awk -F'\t' '{s+=$1} END{printf "%d", s}' "$PLAN")
+fmt() { awk -v b="$1" 'BEGIN{split("B KB MB GB TB",u," ");i=1;while(b>=1024&&i<5){b/=1024;i++}printf "%.1f %s",b,u[i]}'; }
+printf '\n  MONOKAM Copy · %s\n  Tarjeta: %s\n  Destino A: %s\n' "$PROJECT" "$SRC" "$DA"
+[ -n "$DB" ] && printf '  Destino B: %s\n' "$DB"
+printf '  %s archivos · %s%s\n\n' "$TOTAL" "$(fmt "$BYTES")" "$([ $SIM = 1 ] && echo ' · SIMULACRO (no se copia nada)')"
+STAMP=$(date +%Y-%m-%dT%H-%M-%S); CSV="$DA/_MONOKAMCOPY_$STAMP.csv"
+if [ $SIM = 0 ]; then mkdir -p "$DA" || say_err "No pude crear $DA"; [ -n "$DB" ] && { mkdir -p "$DB" || say_err "No pude crear $DB"; }; echo 'origen,destino,bytes,estado' > "$CSV"; fi
+csv() { printf '"%s","%s",%s,"%s"\n' "${1//\"/\"\"}" "${2//\"/\"\"}" "$3" "$4" >> "$CSV"; }
+OK=0; SKIP=0; ERR=0; DONE=0; T0=$(date +%s); SPIN='|/-\'; N=0
+progress() {
+  local now el sp pct eta; now=$(date +%s); el=$((now-T0)); [ $el -lt 1 ] && el=1
+  sp=$((DONE/el)); pct=0; [ "$BYTES" -gt 0 ] && pct=$((DONE*100/BYTES))
+  eta=0; [ $sp -gt 0 ] && eta=$(((BYTES-DONE)/sp))
+  N=$(((N+1)%4)); printf '\r\033[K  %s %3d%%  %s/s  quedan %dm%02ds  %s' "${SPIN:$N:1}" "$pct" "$(fmt "$sp")" $((eta/60)) $((eta%60)) "$1"
+}
+place() { # origen destino_raiz rel tamaño
+  local s="$1" root="$2" rel="$3" size="$4" d dir base name ext n cand
+  d="$root/$rel"; dir=$(dirname "$d"); base="${d##*/}"; cand="$d"; n=1
+  while [ -e "$cand" ]; do
+    if [ "$(wc -c < "$cand" | tr -d ' ')" = "$size" ] && cmp -s "$s" "$cand"; then csv "$s" "$cand" "$size" "OMITIDO (ya existe)"; SKIP=$((SKIP+1)); return 0; fi
+    n=$((n+1)); name="${base%.*}"; ext=""; [ "$name" != "$base" ] && ext=".${base##*.}"; cand="$dir/${name}_$n$ext"
+  done
+  [ $SIM = 1 ] && { printf '  → %s\n' "$cand"; return 0; }
+  mkdir -p "$dir" && cp -p "$s" "$cand" || { csv "$s" "$cand" "$size" "ERROR copiando"; ERR=$((ERR+1)); rm -f "$cand"; return 1; }
+  if [ "$VERIFY" = 1 ] && ! cmp -s "$s" "$cand"; then csv "$s" "$cand" "$size" "ERROR verificación"; ERR=$((ERR+1)); rm -f "$cand"; return 1; fi
+  csv "$s" "$cand" "$size" "$([ "$VERIFY" = 1 ] && echo VERIFICADO || echo COPIADO)"; OK=$((OK+1))
+}
+while IFS=$'\t' read -r size src dst; do
+  [ -z "$src" ] && continue
+  if [ ! -f "$SRC/$src" ]; then ERR=$((ERR+1)); csv "$src" "" "$size" "ERROR: no existe en la tarjeta"; continue; fi
+  place "$SRC/$src" "$DA" "$dst" "$size"
+  [ -n "$DB" ] && place "$SRC/$src" "$DB" "$dst" "$size"
+  DONE=$((DONE+size)); [ $SIM = 0 ] && progress "$(basename "$dst")"
+done < "$PLAN"
+printf '\r\033[K'
+if [ $SIM = 1 ]; then printf '\n  Simulacro terminado. No se copió nada.\n\n'; exit 0; fi
+printf '  ✓ %d copiados · %d ya existían · %d con error\n  Manifiesto: %s\n' "$OK" "$SKIP" "$ERR" "$CSV"
+if [ $ERR = 0 ]; then printf '\n  Todo verificado. Ya puedes expulsar la tarjeta.\n\n'; MSG="Listo. Todo verificado."; else printf '\n  \033[31mHubo errores. No formatees la tarjeta todavía.\033[0m\n\n'; MSG="Terminó con errores. Revisa Terminal."; fi
+command -v osascript >/dev/null 2>&1 && osascript -e 'display notification "'"$MSG"'" with title "MONOKAM Copy"' >/dev/null 2>&1
+[ $ERR = 0 ]
+</script>
 <script>
 "use strict";
 /* ============ utilidades puras (se exponen en window.MC para pruebas) ============ */
@@ -802,6 +891,36 @@ async function openHist() {
 $("#btnHist").onclick = () => { if (!state.running) openHist(); };
 $("#btnHistBack").onclick = () => show(state.files.length ? "ready" : "idle");
 
+/* ============ plan para ejecutar en el Mac (script) ============ */
+const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const shq = v => "'" + String(v).replace(/'/g, "'\\''") + "'";
+function buildPlan() {
+  if (!state.sessions.length) throw new Error("Primero conecta una tarjeta.");
+  const proj = sanitize($("#project").value) || sanitize(state.srcName) || "SIN-PROYECTO", d = new Date(state.sessions[0].start);
+  const fill = t => t.trim().replace(/\{a[ñn]o\}/gi, d.getFullYear()).replace(/\{mes\}/gi, p2(d.getMonth() + 1) + "-" + MESES[d.getMonth()]).replace(/\{(cliente|proyecto)\}/gi, proj);
+  const A = fill($("#macPath").value || "~/MONOKAM/{año}/{mes}/{cliente}"), B = $("#macPathB").value.trim() ? fill($("#macPathB").value) : "";
+  for (const x of [A, B]) if (x && !/^(\/|~)/.test(x)) throw new Error("La ruta debe empezar con / o con ~ (por ejemplo /Volumes/Trabajo/{año}/{mes}/{cliente}).");
+  assignSeq(); const rows = []; let bytes = 0;
+  for (const s of state.sessions) for (const f of s.files) {
+    const rel = [...($("#cats").checked ? [catFolder(s)] : []), sanitize(s.name) || "SESION", ...($("#byType").checked ? [f.type] : []), mkName(f, s, f.seq || 1)].join("/");
+    if (/[\t\n]/.test(f.path + rel)) continue; rows.push(f.size + "\t" + f.path + "\t" + rel); bytes += f.size;
+  }
+  const text = $("#tplSh").textContent.replace("__SRC__", () => state.srcName.replace(/'/g, "'\\''")).replace("__DA__", () => A.replace(/'/g, "'\\''")).replace("__DB__", () => B.replace(/'/g, "'\\''")).replace("__PROJ__", () => proj.replace(/'/g, "'\\''")).replace("__VERIFY__", $("#verify").checked ? "1" : "0").replace("__PLAN__", () => rows.join("\n"));
+  return { text, A, B, proj, count: rows.length, bytes, sample: rows.slice(0, 4).map(r => r.split("\t")[2]), name: "MonokamCopy_" + proj.replace(/[^\w.-]+/g, "_") + ".command" };
+}
+let lastPlan = null;
+$("#btnPlan").onclick = () => {
+  try {
+    lastPlan = buildPlan(); const pl = lastPlan;
+    $("#planSum").textContent = pl.count + " archivos · " + fmtBytes(pl.bytes) + " → " + pl.A + (pl.B ? "  +  " + pl.B : "");
+    $("#planTree").textContent = pl.sample.map(x => pl.A + "/" + x).join("\n") + (pl.count > 4 ? "\n…y " + (pl.count - 4) + " más" : "");
+    $("#planCmd").value = "bash ~/Downloads/" + pl.name; $("#planOut").hidden = false;
+  } catch (e) { alert(e.message); }
+};
+$("#btnPlanDl").onclick = () => { if (!lastPlan) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lastPlan.text], { type: "text/x-shellscript" })); a.download = lastPlan.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); log("Plan descargado: " + lastPlan.name); };
+$("#btnPlanCopy").onclick = async () => { const i = $("#planCmd"); try { await navigator.clipboard.writeText(i.value); $("#btnPlanCopy").textContent = "Copiado"; setTimeout(() => $("#btnPlanCopy").textContent = "Copiar", 1500); } catch (e) { i.select(); } };
+["#macPath", "#macPathB"].forEach(id => { $(id).value = store.get(id, ""); $(id).addEventListener("change", () => store.set(id, $(id).value)); $(id).addEventListener("input", () => { $("#planOut").hidden = true; lastPlan = null; }); });
+
 /* fondo rotativo con fotos de producción (20 % de opacidad) */
 (function () {
   const base = "https://monokam.com/assets/portfolio/", list = ["DSC01525", "DSC04422", "DSC01562", "DSC04411", "DSC09687", "ceibos-2", "DSC01382"].map(n => base + n + "-sm.jpg");
@@ -810,7 +929,7 @@ $("#btnHistBack").onclick = () => show(state.files.length ? "ready" : "idle");
   setInterval(() => { if (els.length < 2) return; const o = els[k % els.length]; k++; const n = els[k % els.length]; o.classList.remove("on"); void n.offsetWidth; n.classList.add("on"); }, 7000);
 })();
 
-window.MC = { classify, crc32, composeSessions, sanitize, altName, state, refresh };
+window.MC = { buildPlan, classify, crc32, composeSessions, sanitize, altName, state, refresh };
 if (HAS_API) loadSaved(); else ["#btnSrc", "#btnSrc2", "#btnD0", "#btnD1"].forEach(id => { $(id).disabled = true; });
 show("idle");
 </script>
