@@ -799,7 +799,7 @@ $("#btnHistBack").onclick = () => show(state.files.length ? "ready" : "idle");
 })();
 
 window.MC = { classify, crc32, composeSessions, sanitize, altName, state, refresh };
-if (HAS_API) loadSaved(); else document.querySelectorAll("button").forEach(b => { if (b.id !== "btnDemo") b.disabled = true; });
+if (HAS_API) loadSaved(); else ["#btnSrc", "#btnSrc2", "#btnD0", "#btnD1"].forEach(id => { $(id).disabled = true; });
 show("idle");
 </script>
 </body>
